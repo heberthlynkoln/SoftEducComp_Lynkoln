@@ -151,6 +151,27 @@ Em todos os casos, a explicação termina com a **causa formal**: a célula vazi
 
 **Recuperação.** Não implementada (D4): apenas o primeiro erro é reportado, e isso está escrito na própria tela.
 
+### Como corrigir (`dica` e `linha_sugerida`)
+
+Cada erro, léxico ou sintático, recebe uma `dica` e, quando existe uma correção única razoável, a `linha_sugerida` (`backend/dicas.py`). Exemplos:
+
+| Erro | Linha sugerida |
+|---|---|
+| `x = (2 + 3` | `x = (2 + 3)` |
+| `x = 1 + * 2` | `x = 1 + 2` |
+| `x 5` | `x = 5` |
+| `x = 1 @ 2` (léxico) | `x = 1 * 2` |
+| `valor = 3,5 * 2` | `valor = 3.5 * 2` |
+
+**Validação.** Antes de enviar, `processamento.acrescentar_dicas` troca a linha no código, analisa de novo e descarta a sugestão se o erro daquela linha continuar, como quando há dois erros léxicos na mesma linha. Construções fora do subconjunto (`if`, `print(x)`, `x = y = 1`) recebem só a dica, sem linha sugerida. Testes: `test_dicas.py`, que reaplica cada sugestão.
+
+### Explicação didática de cada passo
+
+Cada passo traz `explicacao`. As mais importantes para a precedência:
+
+- **`TERMO' → ε` diante de `+`/`-`:** "o termo termina; o `+` será tratado pelo nível de cima. É por isso que `*` e `/` têm precedência sobre `+` e `-`".
+- **Ação `{bin}`:** diz que nó foi criado, com quais operandos, e por que ele fica mais embaixo (precedência) ou à esquerda (associatividade).
+
 ## 6. Relação com as próximas etapas
 
 A análise semântica (Etapa 5) ainda **não está implementada**. A AST desta etapa foi desenhada para ela: cada identificador sabe se é `alvo` ou `uso`, todos os nós têm posição e `processar()` já tem o ponto em que a análise semântica entrará, depois do parser. Os casos CT-29 (`y = x + 1` sem `x` definido) e CT-30 (número + texto) ficam para a Etapa 5.

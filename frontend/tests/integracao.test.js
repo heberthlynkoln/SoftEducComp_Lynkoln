@@ -122,6 +122,27 @@ rodar('Integração: análise léxica e sintática exibida na interface (backend
     }
   });
 
+  it('jogo: cada rodada encontra, pelo analisador real, o número de erros anunciado', async () => {
+    const t = await abrir();
+    // amostra de cada nível (as 100 rodadas são todas conferidas no backend, em test_jogo.py)
+    for (const i of [0, 1, 29, 30, 50, 69, 70, 99]) {
+      await t.w.Jogo.comecar(i);
+      expect(t.w.Jogo.estado().erros.length, `rodada ${i + 1}`).toBe(t.w.RODADAS_JOGO[i].erros);
+      t.d.getElementById('jogo-desistir').click();
+    }
+  });
+
+  it('aplicar a sugestão de correção leva a um código sem aquele erro (backend real)', async () => {
+    const t = await abrir();
+    t.digitar('total = preco * (qtd + 1\n');
+    t.analisar.click();
+    await aguardarResposta(t);
+    t.d.querySelector('#bloco-erro-sintatico .btn-aplicar').click();
+    await aguardarResposta(t);
+    expect(t.area.value).toBe('total = preco * (qtd + 1)\n');
+    expect(t.d.getElementById('secao-analise').dataset.resultado).toBe('valido');
+  });
+
   it('erro léxico real: blocos separados por fase e parser não executado', async () => {
     const t = await abrir();
     t.digitar('a = 1 @ 2\nb = 3\n');

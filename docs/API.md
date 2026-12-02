@@ -88,15 +88,16 @@ A requisição foi processada. O **programa** pode ser válido ou ter erros; vej
 | `sucesso` | boolean | `true` se não houve erro léxico **nem** sintático. |
 | `lexico.sucesso` | boolean | `true` se não houve erro léxico. |
 | `lexico.tokens[]` | lista | `{tipo, lexema, linha, coluna}`; categorias em [ANALISE-LEXICA.md](ANALISE-LEXICA.md). Mesmo com erros léxicos, os tokens válidos são devolvidos. |
-| `lexico.erros[]` | lista | `{tipo: "ERRO_LEXICO", codigo, lexema, linha, coluna, mensagem}`; `codigo` é `CARACTERE_INVALIDO`, `NUMERO_MALFORMADO`, `STRING_NAO_FECHADA` ou `STRING_NAO_SUPORTADA`. |
+| `lexico.erros[]` | lista | `{tipo: "ERRO_LEXICO", codigo, lexema, linha, coluna, mensagem, dica, linha_sugerida}`; `codigo` é `CARACTERE_INVALIDO`, `NUMERO_MALFORMADO`, `STRING_NAO_FECHADA` ou `STRING_NAO_SUPORTADA`. |
 | `sintatico.executado` | boolean | `false` quando há erros léxicos: o parser **não roda** (decisão D1); `motivo` explica. |
 | `sintatico.sucesso` | boolean | `true` se o programa segue a gramática. |
 | `sintatico.ast` | objeto ou `null` | AST (formato em [ANALISE-SINTATICA.md](ANALISE-SINTATICA.md#3-estrutura-da-ast)). `null` se houver erro, se o parser não rodou, ou se a árvore passar de 100 níveis (nesse caso, `avisos` explica). |
 | `sintatico.arvore_parcial[]` | lista | Em caso de erro sintático: subárvores construídas antes do erro. |
-| `sintatico.erros[]` | lista | No máximo um erro (sem recuperação, decisão D4), com `linha`, `coluna`, `linha_fim`, `coluna_fim`, `encontrado`, `encontrado_tipo`, `esperado` (legível), `esperados_terminais`, `regra`, `celula_tabela` (`{nao_terminal, terminal}` ou `null`), `token` (índice em `lexico.tokens`, ou `null` no fim do código), `mensagem` e `explicacao`. |
+| `sintatico.erros[]` | lista | No máximo um erro (sem recuperação, decisão D4), com `linha`, `coluna`, `linha_fim`, `coluna_fim`, `encontrado`, `encontrado_tipo`, `esperado` (legível), `esperados_terminais`, `regra`, `celula_tabela` (`{nao_terminal, terminal}` ou `null`), `token` (índice em `lexico.tokens`, ou `null` no fim do código), `mensagem`, `explicacao`, `dica` e `linha_sugerida`. |
+| `dica` / `linha_sugerida` (em cada erro) | string / string ou `null` | Como corrigir, em linguagem simples, e a linha do erro já corrigida. A linha sugerida só é enviada se, ao trocá-la no código e analisar de novo, o erro daquela linha desaparece; quando não há correção única (por exemplo, `if` ou chamada de função), vem `null`. |
 | `sintatico.avisos[]` | lista de strings | Observações que não são erros. |
 | `sintatico.estatisticas` | objeto ou `null` | `{nos, profundidade}` da AST, quando o programa é válido. |
-| `sintatico.passos[]` | lista | Passo a passo do parser LL(1): `numero`, `tipo` (`inicio`, `expandir`, `casar`, `acao`, `aceitar`, `erro`), `pilha` (topo à direita), `entrada`, `acao`, `producao`, `celula`, `token`, `no_criado`. Até 2.000 passos. |
+| `sintatico.passos[]` | lista | Passo a passo do parser LL(1): `numero`, `tipo` (`inicio`, `expandir`, `casar`, `acao`, `aceitar`, `erro`), `pilha` (topo à direita), `entrada`, `acao`, `explicacao` (o que o passo significa, em linguagem simples), `producao`, `celula`, `token`, `no_criado`. Até 2.000 passos. |
 | `sintatico.passos_truncados` / `total_passos` | boolean / inteiro | Se houve mais passos do que os enviados, e quantos. |
 
 **Exemplo com erro sintático** (`"x = 5 +"`): `sucesso: false`, `lexico.sucesso: true`, e

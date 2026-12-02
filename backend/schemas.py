@@ -30,6 +30,9 @@ class ErroLexico(BaseModel):
     linha: int
     coluna: int
     mensagem: str
+    dica: Optional[str] = Field(default=None, description="Como corrigir, em linguagem simples.")
+    linha_sugerida: Optional[str] = Field(
+        default=None, description="A linha do erro já corrigida (verificada pelo próprio analisador), ou null.")
 
 
 class ResultadoLexico(BaseModel):
@@ -54,6 +57,9 @@ class ErroSintatico(BaseModel):
     token: Optional[int] = Field(description="Índice do token encontrado em lexico.tokens (null no fim do código).")
     mensagem: str
     explicacao: str
+    dica: Optional[str] = Field(default=None, description="Como corrigir, em linguagem simples.")
+    linha_sugerida: Optional[str] = Field(
+        default=None, description="A linha do erro já corrigida (verificada pelo próprio analisador), ou null.")
 
 
 class ResultadoSintatico(BaseModel):

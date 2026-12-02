@@ -49,6 +49,7 @@
      "$"
     ],
     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+    "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -65,6 +66,7 @@
      "$"
     ],
     "acao": "M[PROGRAMA, $] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+    "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
     "producao": 1,
     "celula": {
      "nao_terminal": "PROGRAMA",
@@ -83,6 +85,7 @@
      "$"
     ],
     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+    "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
     "producao": 3,
     "celula": {
      "nao_terminal": "LISTA_ATRIB",
@@ -101,6 +104,7 @@
      "$"
     ],
     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+    "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
     "producao": null,
     "celula": null,
     "token": null,

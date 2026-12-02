@@ -24,3 +24,9 @@ def test_fixture_atualizada(nome, codigo):
 def test_fixture_da_gramatica_atualizada():
     salvo = json.loads((gerador.DESTINO / "gramatica.json").read_text(encoding="utf-8"))
     assert salvo == json.loads(json.dumps(gramatica.descrever()))
+
+
+def test_fixture_do_jogo_atualizada():
+    salvo = json.loads((gerador.DESTINO / "jogo.json").read_text(encoding="utf-8"))
+    assert salvo == json.loads(json.dumps(gerador.respostas_do_jogo())), \
+        "fixture do jogo desatualizada: rode python scripts/gerar-fixtures.py"

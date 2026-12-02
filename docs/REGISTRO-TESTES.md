@@ -2,6 +2,98 @@
 
 Registro dos comandos executados, dos resultados, das falhas encontradas e das correções feitas. Quando algo não foi executado, aparece como **pendente**.
 
+## Execução de 02/12/2026 (3) — a página ainda se movia na reprodução
+
+Relato: depois da correção anterior, a página continuava subindo e descendo na reprodução automática.
+
+**Causas prováveis e correções.**
+1. **Arquivos antigos guardados pelo navegador.** O Nginx não mandava `Cache-Control`. Sem esse cabeçalho, o navegador pode reutilizar um `analise.js` antigo, sem perguntar ao servidor, mesmo depois de `docker compose up --build`; aí a correção não chega à tela.
+   - O `nginx.conf` agora manda `Cache-Control: no-cache`, que obriga o navegador a conferir a cada carregamento se o arquivo mudou.
+   - O `index.html` carrega cada arquivo com `?v=<versão>`, que força o download da versão nova.
+   - O rodapé mostra a versão (`versão 2026-12-02c`), para conferir qual está aberta.
+2. **Qualquer mudança de altura acima da janela ainda podia deslocá-la.**
+   - A cada passo, a interface mede a posição da janela antes e depois da troca e, se ela se deslocou, devolve-a ao mesmo lugar na tela (`manterJanela` em `analise.js`).
+   - A medição e a correção acontecem no mesmo instante, então não interferem quando o aluno rola a página.
+   - O *scroll anchoring* automático do navegador foi desligado nessa área.
+
+| Verificação | Resultado |
+|---|---|
+| `npm test` | **303 aprovados**, 0 reprovados (os testes carregam os arquivos com `?v=`) |
+| Chrome a 1366 × 768, 1536 × 864, 1280 × 720, 900 × 800 e 390 × 800, velocidade normal (700 ms) | posição da página, da janela e do botão *Pausar* iguais em todas as medições; *Pausar* funcionou; quando o aluno rolou a página durante a reprodução, a posição escolhida por ele foi mantida |
+| Teste da âncora: a cada passo, 50 px de conteúdo inseridos acima da janela | a janela ficou no mesmo lugar da tela (topo a 59 px) em todos os passos; a página compensou sozinha |
+
+## Execução de 02/12/2026 (2) — passo a passo em janela fixa
+
+Problema relatado: durante a reprodução automática do passo a passo, a tela subia e descia sem parar, a ponto de não dar para clicar em *Pausar*.
+
+**Causa.** A cada passo, a interface chamava `scrollIntoView` duas vezes: na linha do código (que fica acima) e na linha da tabela "Todos os passos" (que fica abaixo). Esse comando rola também a página, não só a caixa. Além disso, a caixa de explicação sumia nos passos sem explicação e o quadro do passo atual mudava de altura, o que empurrava o resto da página.
+
+**Correção.**
+- No passo a passo, a tabela e o código rolam só dentro das próprias caixas (`rolarDentro`).
+- Controles, explicação, passo atual e árvore em construção foram reunidos numa janela de tamanho fixo (`#janela-passos`), com altura fixa para cada parte e conteúdo rolável dentro dela.
+- A caixa de explicação nunca fica vazia, e o desenho da árvore em construção tem altura fixa.
+- Ao apertar *Reproduzir*, se a janela estiver cortada, a página rola uma única vez para mostrá-la inteira.
+- A barra de espaço dentro da janela reproduz e pausa.
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Suíte do frontend | `cd frontend && npm test` | **303 aprovados**, 0 reprovados (+5 em `layout.test.js`; um deles falharia com o código anterior, porque conta as rolagens de página durante a reprodução) |
+| Estabilidade da tela | Chrome, 1400 × 900, 1100 × 800 e 390 × 800, reprodução a cada 60 ms, posição medida 40 vezes | posição da página, da janela e do botão *Pausar* iguais nas 40 medições, nos três tamanhos; a janela coube inteira na tela nos três; *Pausar* funcionou; nenhum erro no console |
+
+## Execução de 02/12/2026 — layout didático
+
+Mudanças: menu fixo com as seções numeradas, trilha de aprendizagem com 8 missões automáticas (`frontend/trilha.js`), objetivo em cada seção, "Comece aqui", veredito antes dos detalhes técnicos, abas da seção 3 na ordem das fases (Tokens → Árvore → Passo a passo → Gramática) com "O que observar" e "Próximo", abas da seção 4 numeradas e encadeadas, código fixo ao lado das visualizações e barra de ferramentas da árvore agrupada. O `Dockerfile` do frontend passou a copiar `trilha.js`.
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Suíte do backend | `cd backend && python -m pytest` | **501 aprovados**, 0 reprovados (backend sem mudanças) |
+| Suíte do frontend | `cd frontend && npm test` | **298 aprovados**, 0 reprovados (+21 em `layout.test.js`) |
+| Inspeção visual | Chrome, 1400 px e 390 px, tema claro e escuro | estado inicial, programa válido, programa com erro, as 4 abas da seção 3 e a seção 4; código fixo ao rolar; largura da página = 390 px em todas as abas no celular; nenhum erro no console |
+| Docker Compose | `docker compose up --build` | **Pendente para esta versão** |
+
+Teste antigo alterado: `analise.test.js` "abas acessíveis…" esperava que a seta → saísse da Árvore para Tokens. Com as abas na ordem das fases, Tokens vem **antes** da Árvore; o teste agora confere a ordem completa e as setas nos dois sentidos.
+
+Ajustes feitos depois da inspeção visual: o "Comece aqui" não aparecia ao abrir a página (só depois de Limpar); no celular, a trilha ocupava quase duas telas e passou a mostrar completa só a missão atual; o quadro de resultado tinha uma borda dentro da outra; o aviso de missão cumprida passou a sumir com um clique.
+
+## Execução de 01/12/2026 (3) — jogo com 100 rodadas
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Geração das rodadas | `python scripts/gerar-rodadas.py` | 100 rodadas (30 fáceis, 40 médias, 30 difíceis), 400 erros; duas execuções geraram o mesmo arquivo |
+| Suíte do backend | `cd backend && python -m pytest` | **501 aprovados**, 0 reprovados (`test_jogo.py` confere as 100 rodadas, uma a uma) |
+| Suíte do frontend | `cd frontend && npm test` | **277 aprovados**, 0 reprovados (o teste com backend real joga uma amostra de 8 rodadas dos três níveis) |
+| Inspeção visual | Chrome | lista agrupada por nível, rodada aleatória, progresso; rodada 89 (difícil) jogada com acerto e explicação; nenhum erro no console |
+
+## Execução de 01/12/2026 (2) — jogo "Encontre os erros" no lugar dos desafios
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Suíte do backend | `cd backend && python -m pytest` | **309 aprovados**, 0 reprovados (+10 em `test_jogo.py`, +1 em `test_fixtures_frontend.py`) |
+| Suíte do frontend | `cd frontend && npm test` | **276 aprovados**, 0 reprovados (testes dos desafios substituídos por 12 testes do jogo; o teste com backend real confere as 5 rodadas) |
+| Inspeção visual | Chrome | rodada 1: acerto circulado, clique errado com penalidade, fim com erros revelados e explicados; nenhum erro no console |
+
+Ajustes feitos depois da inspeção visual:
+- Os erros de vários caracteres passaram a ter uma marca contínua.
+- A mensagem do analisador citava "linha 1", porque cada linha é analisada sozinha; agora mostra a linha real do jogo, e um teste cobre isso.
+
+## Execução de 01/12/2026 — melhorias pós-questionário
+
+Mudanças: dicas de correção validadas (`backend/dicas.py`), explicação didática em cada passo do parser, desenho da AST em SVG (`frontend/arvore-grafica.js`), legenda, ordem de cálculo, linha de fases e "como corrigir" nos erros, seção Aprender e estudar (`frontend/aprender.js`) e análise automática. Ver [etapa4/melhorias-questionario.md](etapa4/melhorias-questionario.md).
+
+**Ambiente:** Linux, Python 3.13, Node.js 22, Vitest 2.1.9, jsdom 25; inspeção visual no Google Chrome (headless).
+
+| Verificação | Comando | Resultado |
+|---|---|---|
+| Suíte do backend | `cd backend && python -m pytest` | **298 aprovados**, 0 reprovados (eram 247; +51 em `test_dicas.py`) |
+| Suíte do frontend | `cd frontend && npm test` | **265 aprovados**, 0 reprovados (eram 229; +34 em `didatico.test.js` e +2 em `integracao.test.js`, com o backend real) |
+| Fixtures da interface | `python scripts/gerar-fixtures.py` | regravadas (as respostas ganharam `dica`, `linha_sugerida` e `explicacao` nos passos); conferidas por `test_fixtures_frontend.py` |
+| Inspeção visual | Chrome, 1400 px e 390 px | desenho da AST, legenda, ordem de cálculo, erros com marcador `^` e correção, passo a passo com árvore desenhada, seção 4 e impressão do resumo; largura da página = largura da tela nas 9 abas, nos dois tamanhos; nenhum erro no console |
+| Docker Compose | `docker compose up --build` | **Pendente para esta versão.** O `Dockerfile` do frontend passou a copiar `arvore-grafica.js` e `aprender.js`; o backend não tem dependências novas |
+
+Teste antigo alterado: `analise.test.js` "o ponto do erro aparece marcado…" clicava no **primeiro** botão do bloco de erro, supondo que fosse "Mostrar no código". Com o novo bloco "Como corrigir", o primeiro botão passou a ser o de aplicar a sugestão. O teste agora procura o botão pelo texto; o comportamento verificado é o mesmo.
+
+Defeitos encontrados pelos testes novos e corrigidos: "Recolher tudo" não descia na árvore do desenho; a primeira seta do teclado selecionava uma folha em vez da raiz; a explicação de cada passo deixava a suíte 20 vezes mais lenta em programas longos (as linhas do código eram recalculadas a cada nó) e passou a ser calculada uma vez.
+
 ## Execução de 24/11/2026 — Etapa 4 (análise sintática e AST)
 
 **Ambiente:** Linux, Python 3.13.18 (o contêiner usa 3.12; a lista de palavras reservadas é a mesma nas duas versões), FastAPI 0.142.2, pytest 8.3.4, Node.js 22.23.5, Vitest 2.1.9, jsdom 25. Navegador para a inspeção visual: Google Chrome (headless, via Playwright).
