@@ -6,6 +6,7 @@ parser LL(1) (análise sintática) e construção da AST. A análise semântica
 """
 import re
 
+import dicas
 from parser import analisar_sintatico
 from scanner import analisar_lexico
 
@@ -75,10 +76,29 @@ def sintatico_nao_executado() -> dict:
             "passos": [], "passos_truncados": False, "total_passos": 0}
 
 
+def _erros_de(codigo):
+    """Só os erros (léxicos, sintáticos) de um código; usado para testar as sugestões de correção."""
+    lex = analisar_lexico(codigo)
+    if not lex["sucesso"]:
+        return lex["erros"], []
+    return [], analisar_sintatico(lex["tokens"], codigo)["erros"]
+
+
+def acrescentar_dicas(codigo, lexico, sintatico):
+    """Cada erro ganha "dica" e "linha_sugerida" (validada: a correção remove o erro daquela linha)."""
+    for erro in lexico["erros"]:
+        erro["dica"], erro["linha_sugerida"] = dicas.sugerir_lexico(codigo, erro)
+    for erro in lexico["erros"] + sintatico["erros"]:
+        erro.setdefault("dica", None)
+        erro.setdefault("linha_sugerida", None)
+        dicas.validar(codigo, erro, _erros_de)
+
+
 def processar(codigo: str) -> dict:
     """Valida, executa o scanner e, se não houver erro léxico, o parser."""
     lexico = analisar_lexico(codigo)
     sintatico = analisar_sintatico(lexico["tokens"], codigo) if lexico["sucesso"] else sintatico_nao_executado()
+    acrescentar_dicas(codigo, lexico, sintatico)
     return {
         "recebido": True,
         "mensagem": MENSAGEM_SUCESSO,

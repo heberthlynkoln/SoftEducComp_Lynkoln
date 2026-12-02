@@ -20,6 +20,7 @@ Decisões (docs/gramatica.md):
     NOVA_LINHA implícita (como o tokenizador do Python), que não aparece na lista
     de tokens do scanner.
 """
+import dicas
 import gramatica as G
 from arvore import (AGRUPAMENTO, ATRIBUICAO, IDENTIFICADOR, NUMERO, OPERADOR_PARA_TIPO, PROGRAMA,
                     TEXTO, No, contar_nos, para_dict)
@@ -195,9 +196,94 @@ class Parser:
         if len(self.entrada) - self.pos > LIMITE_ENTRADA_EXIBIDA:
             entrada.append("…")
         passo = {"numero": self.total_passos, "tipo": tipo, "pilha": simbolos, "entrada": entrada,
-                 "acao": acao, "producao": None, "celula": None, "token": None, "no_criado": None}
+                 "acao": acao, "explicacao": "", "producao": None, "celula": None, "token": None,
+                 "no_criado": None}
         passo.update(extra)
         self.passos.append(passo)
+
+    # ------------------------------------------------------------ explicações didáticas
+    def _trecho(self, no):
+        """Texto do código coberto por um nó (para as explicações), limitado a 40 caracteres."""
+        if not hasattr(self, "_linhas"):
+            self._linhas = dicas.linhas_do_codigo(self.codigo)
+        linha = self._linhas[no.linha - 1] if no.linha <= len(self._linhas) else ""
+        fim = no.coluna_fim if no.linha_fim == no.linha else len(linha)
+        texto = linha[no.coluna - 1:fim]
+        return texto if len(texto) <= 40 else texto[:37] + "…"
+
+    def _explicar_expansao(self, p, tok):
+        a = tok["terminal"]
+        prox = ("o fim do código" if a == G.FIM or tok.get("implicito") else
+                "o fim da linha" if a == "NOVA_LINHA" else f"'{tok['lexema']}'")
+        textos = {
+            0: "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+            1: f"O próximo token é {prox}, um identificador: começa uma nova atribuição.",
+            2: "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+            3: "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+            4: ("Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: "
+                "tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -."),
+            5: ("Veio '+': a soma continua com mais um termo. O termo da direita é reconhecido INTEIRO antes "
+                "de a adição ser montada, por isso uma multiplicação nele fica mais embaixo na árvore."),
+            6: ("Veio '-': a subtração continua com mais um termo. O termo da direita é reconhecido inteiro "
+                "antes de a subtração ser montada."),
+            8: "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+            9: "Veio '*': o termo continua com mais um fator. A multiplicação é montada aqui, no nível do termo.",
+            10: "Veio '/': o termo continua com mais um fator. A divisão é montada aqui, no nível do termo.",
+            12: f"O fator é o identificador {prox}: um operando, que vira uma folha da árvore.",
+            13: f"O fator é o número {prox}: um operando, que vira uma folha da árvore.",
+            14: f"O fator é a string {prox}: um operando, que vira uma folha da árvore.",
+            15: ("Um '(' abre uma expressão completa dentro do fator: tudo entre parênteses é resolvido como um "
+                 "único operando, por isso os parênteses mudam a ordem das operações."),
+        }
+        if p == 7:
+            return (f"O próximo token é {prox}: não há + nem - em seguida, então a expressão termina aqui "
+                    "(EXPR' → ε).")
+        if p == 11:
+            if a in ("+", "-"):
+                return (f"O próximo token é {prox}, que não pertence ao nível do termo: TERMO' vira ε e o termo "
+                        "termina. O '+'/'-' será tratado pelo nível de cima (EXPR'). É por isso que * e / têm "
+                        "precedência sobre + e -: a multiplicação já foi fechada antes de a soma começar.")
+            return f"O próximo token é {prox}: não há * nem / em seguida, então o termo termina (TERMO' → ε)."
+        return textos.get(p, "")
+
+    def _explicar_acao(self, acao, no):
+        if no is None:
+            if acao == "@op":
+                return "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto."
+            if acao == "@abre":
+                return "Marca onde o parêntese abriu; o nó Agrupamento será criado quando ele fechar."
+            return ""
+        if acao == "@bin":
+            esq, dir_ = no.filhos
+            op = no.atributos["operador"]
+            frase = (f"Os dois operandos estão prontos: cria o nó {no.tipo} ({self._trecho(no)}), com "
+                     f"'{self._trecho(esq)}' à esquerda e '{self._trecho(dir_)}' à direita.")
+            binarios = ("ADICAO", "SUBTRACAO", "MULTIPLICACAO", "DIVISAO")
+            mesmo_nivel = {"+": ("ADICAO", "SUBTRACAO"), "-": ("ADICAO", "SUBTRACAO"),
+                           "*": ("MULTIPLICACAO", "DIVISAO"), "/": ("MULTIPLICACAO", "DIVISAO")}[op]
+            if esq.tipo in mesmo_nivel:
+                frase += (" Associatividade à esquerda: a operação anterior já estava pronta e virou o "
+                          "operando da esquerda.")
+            if op in "+-" and dir_.tipo in ("MULTIPLICACAO", "DIVISAO"):
+                frase += (" O operando da direita já é uma multiplicação/divisão completa: ela foi montada "
+                          "antes, porque tem precedência maior, e por isso fica mais embaixo na árvore.")
+            elif op in "*/":
+                frase += (" Como * e / têm precedência maior, este nó é criado antes de qualquer + ou - que o "
+                          "contenha: fica mais embaixo na árvore e é calculado primeiro.")
+            elif dir_.tipo == "AGRUPAMENTO" or esq.tipo == "AGRUPAMENTO":
+                frase += " Um dos operandos é uma expressão entre parênteses, que já foi resolvida inteira."
+            elif esq.tipo not in binarios and dir_.tipo not in binarios:
+                pass
+            return frase
+        if acao == "@agrupa":
+            return (f"O ')' fechou o parêntese: cria o nó AGRUPAMENTO ({self._trecho(no)}). A expressão de "
+                    "dentro foi resolvida antes de ser usada como operando.")
+        if acao == "@atrib":
+            return (f"A expressão está completa: cria a ATRIBUICAO de '{no.atributos['nome']}', com o alvo "
+                    "à esquerda e o valor à direita.")
+        if acao == "@alvo":
+            return f"Cria a folha IDENTIFICADOR '{no.atributos['nome']}': a variável que vai receber o valor."
+        return f"Cria a folha {no.tipo} '{self._trecho(no)}'."
 
     # ------------------------------------------------------------ AST
     def _novo_no(self, tipo, inicio, fim, regra, atributos=None, filhos=None):
@@ -282,6 +368,8 @@ class Parser:
                              f"{LIMITE_ANINHAMENTO} parênteses aninhados.")
         dados["explicacao"] = (f"O analisador aceita no máximo {LIMITE_ANINHAMENTO} níveis de parênteses "
                                "aninhados (o mesmo limite do interpretador Python). Simplifique a expressão.")
+        dados["dica"] = "Remova parênteses desnecessários ou divida a expressão em várias atribuições."
+        dados["linha_sugerida"] = None
         raise _ErroSintatico(dados)
 
     def _base_erro(self, tok, esperados, regra, celula):
@@ -335,6 +423,9 @@ class Parser:
             partes.append(escopo)
         partes.append(motivo_tabela)
         dados["explicacao"] = " ".join(partes)
+        prox = self.entrada[self.pos + 1] if self.pos + 1 < len(self.entrada) else None
+        dados["dica"], dados["linha_sugerida"] = dicas.sugerir_sintatico(
+            self.codigo, tok, self.ultimo, esperados, self._parenteses_abertos(), prox)
         return _ErroSintatico(dados)
 
     def _contexto(self, tok, esperados):
@@ -419,7 +510,9 @@ class Parser:
 
     # ------------------------------------------------------------ laço principal
     def analisar(self):
-        self._registrar("inicio", "Início: a pilha contém $ e o símbolo inicial PROGRAMA.")
+        self._registrar("inicio", "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+                        explicacao="O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. "
+                                   "A cada passo, compara o topo da pilha com o próximo token da entrada.")
         while True:
             x, origem = self.pilha[-1]
             tok = self.entrada[self.pos]
@@ -428,10 +521,13 @@ class Parser:
                 self.pilha.pop()
                 no = self._executar_acao(x)
                 self._registrar("acao", f"Ação {_nome_simbolo(x)}: {G.ACOES[x]}"
-                                + (f" ({no.tipo})." if no else "."), no_criado=no.id if no else None)
+                                + (f" ({no.tipo})." if no else "."), no_criado=no.id if no else None,
+                                explicacao=self._explicar_acao(x, no))
                 continue
             if x == G.FIM and a == G.FIM:
-                self._registrar("aceitar", "Topo $ e entrada $: a entrada foi aceita.")
+                self._registrar("aceitar", "Topo $ e entrada $: a entrada foi aceita.",
+                                explicacao="A pilha chegou ao $ junto com o fim da entrada: todos os tokens "
+                                           "foram usados e o programa segue a gramática.")
                 break
             if G.eh_terminal(x) or x == G.FIM:
                 if x != a:
@@ -443,7 +539,10 @@ class Parser:
                 lexema = "fim da linha" if a == "NOVA_LINHA" else tok["lexema"]
                 self._registrar("casar", f"Casa o terminal {G.TERMINAIS[a]} com '{lexema}' e avança na entrada."
                                 if a != "NOVA_LINHA" else "Casa NOVA_LINHA com o fim da linha e avança.",
-                                token=tok["indice"])
+                                token=tok["indice"],
+                                explicacao=("O fim da linha termina a atribuição." if a == "NOVA_LINHA" else
+                                            f"O topo da pilha e o próximo token são iguais ('{lexema}'): o "
+                                            "token é consumido e o parser avança para o próximo."))
                 continue
             p = self.tabela[x].get(a)
             if p is None:
@@ -452,7 +551,8 @@ class Parser:
             for s in reversed(G.PRODUCOES[p][1]):
                 self.pilha.append((s, p))
             self._registrar("expandir", f"M[{x}, {a}] = {p + 1}: aplica {G.texto_producao(p)}.",
-                            producao=p + 1, celula={"nao_terminal": x, "terminal": a})
+                            producao=p + 1, celula={"nao_terminal": x, "terminal": a},
+                            explicacao=self._explicar_expansao(p, tok))
 
         filhos = [v[1] for v in self.valores]
         if filhos:      # o programa vai do início da primeira atribuição ao fim da última
@@ -473,7 +573,7 @@ def analisar_sintatico(tokens_lexicos, codigo):
     try:
         raiz = parser.analisar()
     except _ErroSintatico as e:
-        parser._registrar("erro", e.dados["mensagem"])
+        parser._registrar("erro", e.dados["mensagem"], explicacao=e.dados["explicacao"])
         resultado["erros"].append(e.dados)
         # Subárvores já construídas antes do erro (atribuições completas e partes da expressão atual).
         parciais = [v[1] for v in parser.valores if v[0] == "no"]

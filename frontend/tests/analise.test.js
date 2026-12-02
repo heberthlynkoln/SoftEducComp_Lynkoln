@@ -201,7 +201,7 @@ describe('Erro sintático', () => {
     const marcado = t.$('codigo-analisado').querySelector('.tok.erro-sintatico');
     expect([marcado.textContent, marcado.dataset.l, marcado.dataset.c]).toEqual(['*', '2', '14']);
     expect(t.$('tabela-tokens').querySelector('tr.erro-sintatico').children[2].textContent).toBe('*');
-    t.$('bloco-erro-sintatico').querySelector('button').click();       // Mostrar no código
+    [...t.$('bloco-erro-sintatico').querySelectorAll('button')].find((b) => b.textContent === 'Mostrar no código').click();
     expect(t.destacados()).toEqual(['*']);
   });
 
@@ -348,10 +348,16 @@ describe('Gramática e tabela M', () => {
     expect(t.d.getElementById('conteudo-gramatica').textContent).toMatch(/Não foi possível carregar a gramática/);
   });
 
-  it('abas acessíveis: setas trocam de aba e só um painel fica visível', async () => {
+  it('abas acessíveis: na ordem das fases, setas trocam de aba e só um painel fica visível', async () => {
     const t = await analisarCom('valido');
-    const aba = t.$('aba-arvore');
-    aba.dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    // Ordem das fases: Tokens (1) → Árvore (2) → Passo a passo (3) → Gramática (4); a Árvore abre por padrão.
+    const ordem = Array.from(t.d.querySelectorAll('#secao-analise [role="tab"]')).map((b) => b.id);
+    expect(ordem).toEqual(['aba-tokens', 'aba-arvore', 'aba-passos', 'aba-gramatica']);
+    expect(t.$('aba-arvore').getAttribute('aria-selected')).toBe('true');
+    t.$('aba-arvore').dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(t.$('aba-passos').getAttribute('aria-selected')).toBe('true');
+    t.$('aba-passos').dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+    t.$('aba-arvore').dispatchEvent(new t.w.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
     expect(t.$('aba-tokens').getAttribute('aria-selected')).toBe('true');
     const visiveis = ['painel-arvore', 'painel-tokens', 'painel-passos', 'painel-gramatica'].filter((id) => !t.$(id).hidden);
     expect(visiveis).toEqual(['painel-tokens']);

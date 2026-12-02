@@ -1,0 +1,5742 @@
+{
+ "preco = 10": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "preco = 10",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 10,
+   "bytes": 10
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "preco",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "10",
+     "linha": 1,
+     "coluna": 9
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n4",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 10,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n3",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 10,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "preco"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 5,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "preco",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n2",
+        "tipo": "NUMERO",
+        "rotulo": "Número",
+        "linha": 1,
+        "coluna": 9,
+        "linha_fim": 1,
+        "coluna_fim": 10,
+        "regra": "FATOR → numero",
+        "atributos": {
+         "valor": "10",
+         "tipo_numero": "inteiro"
+        },
+        "filhos": []
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 4,
+    "profundidade": 3
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'preco', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'preco' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('preco'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'preco': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "10",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '10': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '10' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('10'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '10'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'preco', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 17,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 18
+  }
+ },
+ "qtd = 3 @ 2": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "qtd = 3 @ 2",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 11,
+   "bytes": 11
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": false,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "qtd",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 5
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "3",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "2",
+     "linha": 1,
+     "coluna": 11
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_LEXICO",
+     "codigo": "CARACTERE_INVALIDO",
+     "lexema": "@",
+     "linha": 1,
+     "coluna": 9,
+     "mensagem": "O caractere '@' não pertence ao alfabeto da linguagem analisada (o operador @ não faz parte do subconjunto).",
+     "dica": "Apague o '@'. Se a intenção era multiplicar, use o operador '*'.",
+     "linha_sugerida": "qtd = 3 * 2"
+    }
+   ]
+  },
+  "sintatico": {
+   "executado": false,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "motivo": "A análise sintática não foi executada porque há erros léxicos. Corrija-os primeiro: com tokens inválidos, o parser produziria erros que não existem no código original.",
+   "estatisticas": null,
+   "passos": [],
+   "passos_truncados": false,
+   "total_passos": 0
+  }
+ },
+ "total = preco * qtd": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "total = preco * qtd",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 19,
+   "bytes": 19
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "total",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "preco",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "*",
+     "linha": 1,
+     "coluna": 15
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "qtd",
+     "linha": 1,
+     "coluna": 17
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n6",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 19,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n5",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 19,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "total"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 5,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "total",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n4",
+        "tipo": "MULTIPLICACAO",
+        "rotulo": "Multiplicação",
+        "linha": 1,
+        "coluna": 9,
+        "linha_fim": 1,
+        "coluna_fim": 19,
+        "regra": "TERMO' → * FATOR TERMO'",
+        "atributos": {
+         "operador": "*"
+        },
+        "filhos": [
+         {
+          "id": "n2",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 9,
+          "linha_fim": 1,
+          "coluna_fim": 13,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "preco",
+           "papel": "uso"
+          },
+          "filhos": []
+         },
+         {
+          "id": "n3",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 17,
+          "linha_fim": 1,
+          "coluna_fim": 19,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "qtd",
+           "papel": "uso"
+          },
+          "filhos": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 6,
+    "profundidade": 4
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'total', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'total' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('total'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'total': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, identificador] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, identificador] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "preco",
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'preco': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}"
+     ],
+     "entrada": [
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'preco' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('preco'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'preco'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}",
+      "*"
+     ],
+     "entrada": [
+      "*",
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', *] = 10: aplica TERMO' → * FATOR TERMO'.",
+     "explicacao": "Veio '*': o termo continua com mais um fator. A multiplicação é montada aqui, no nível do termo.",
+     "producao": 10,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "*"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}"
+     ],
+     "entrada": [
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '*' com '*' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('*'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "qtd",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'qtd': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{id}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'qtd' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('qtd'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 4,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'qtd'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 19,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {bin}: cria o nó da operação com o operando da esquerda e o da direita (MULTIPLICACAO).",
+     "explicacao": "Os dois operandos estão prontos: cria o nó MULTIPLICACAO (preco * qtd), com 'preco' à esquerda e 'qtd' à direita. Como * e / têm precedência maior, este nó é criado antes de qualquer + ou - que o contenha: fica mais embaixo na árvore e é calculado primeiro.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n4"
+    },
+    {
+     "numero": 20,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 21,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 22,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 23,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'total', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n5"
+    },
+    {
+     "numero": 24,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 25,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 25
+  }
+ },
+ "desconto = 5 +": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "desconto = 5 +",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 14,
+   "bytes": 14
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "desconto",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 10
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "5",
+     "linha": 1,
+     "coluna": 12
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "+",
+     "linha": 1,
+     "coluna": 14
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [
+    {
+     "id": "n1",
+     "tipo": "IDENTIFICADOR",
+     "rotulo": "Identificador",
+     "linha": 1,
+     "coluna": 1,
+     "linha_fim": 1,
+     "coluna_fim": 8,
+     "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+     "atributos": {
+      "nome": "desconto",
+      "papel": "alvo"
+     },
+     "filhos": []
+    },
+    {
+     "id": "n2",
+     "tipo": "NUMERO",
+     "rotulo": "Número",
+     "linha": 1,
+     "coluna": 12,
+     "linha_fim": 1,
+     "coluna_fim": 12,
+     "regra": "FATOR → numero",
+     "atributos": {
+      "valor": "5",
+      "tipo_numero": "inteiro"
+     },
+     "filhos": []
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_SINTATICO",
+     "linha": 1,
+     "coluna": 15,
+     "linha_fim": 1,
+     "coluna_fim": 15,
+     "encontrado": "fim do código",
+     "encontrado_tipo": "FIM",
+     "esperado": [
+      "identificador",
+      "número",
+      "string",
+      "("
+     ],
+     "esperados_terminais": [
+      "identificador",
+      "numero",
+      "string",
+      "("
+     ],
+     "regra": "TERMO → FATOR TERMO'",
+     "celula_tabela": {
+      "nao_terminal": "TERMO",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "mensagem": "Erro sintático na linha 1, coluna 15: o código terminou antes de a construção ser concluída; era esperado identificador, número, string ou '('.",
+     "explicacao": "O operador '+' precisa de um operando à direita, mas o código terminou. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[TERMO, NOVA_LINHA] está vazia: nenhuma alternativa de TERMO pode começar com fim da linha.",
+     "dica": "Complete a expressão depois de '+' com um operando: um número, um nome de variável, uma string ou uma expressão entre parênteses.",
+     "linha_sugerida": "desconto = 5 + 1"
+    }
+   ],
+   "avisos": [],
+   "estatisticas": null,
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "desconto",
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "desconto",
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "desconto",
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'desconto', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "desconto",
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'desconto' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('desconto'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'desconto': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "5",
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '5': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}"
+     ],
+     "entrada": [
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '5' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('5'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '5'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', +] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é '+', que não pertence ao nível do termo: TERMO' vira ε e o termo termina. O '+'/'-' será tratado pelo nível de cima (EXPR'). É por isso que * e / têm precedência sobre + e -: a multiplicação já foi fechada antes de a soma começar.",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "+"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO",
+      "{op}",
+      "+"
+     ],
+     "entrada": [
+      "+",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', +] = 6: aplica EXPR' → + TERMO EXPR'.",
+     "explicacao": "Veio '+': a soma continua com mais um termo. O termo da direita é reconhecido INTEIRO antes de a adição ser montada, por isso uma multiplicação nele fica mais embaixo na árvore.",
+     "producao": 6,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "+"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO",
+      "{op}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '+' com '+' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('+'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "erro",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Erro sintático na linha 1, coluna 15: o código terminou antes de a construção ser concluída; era esperado identificador, número, string ou '('.",
+     "explicacao": "O operador '+' precisa de um operando à direita, mas o código terminou. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[TERMO, NOVA_LINHA] está vazia: nenhuma alternativa de TERMO pode começar com fim da linha.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 17
+  }
+ },
+ "final = total - desconto": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "final = total - desconto",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 24,
+   "bytes": 24
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "final",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "total",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "-",
+     "linha": 1,
+     "coluna": 15
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "desconto",
+     "linha": 1,
+     "coluna": 17
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n6",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 24,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n5",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 24,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "final"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 5,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "final",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n4",
+        "tipo": "SUBTRACAO",
+        "rotulo": "Subtração",
+        "linha": 1,
+        "coluna": 9,
+        "linha_fim": 1,
+        "coluna_fim": 24,
+        "regra": "EXPR' → - TERMO EXPR'",
+        "atributos": {
+         "operador": "-"
+        },
+        "filhos": [
+         {
+          "id": "n2",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 9,
+          "linha_fim": 1,
+          "coluna_fim": 13,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "total",
+           "papel": "uso"
+          },
+          "filhos": []
+         },
+         {
+          "id": "n3",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 17,
+          "linha_fim": 1,
+          "coluna_fim": 24,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "desconto",
+           "papel": "uso"
+          },
+          "filhos": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 6,
+    "profundidade": 4
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "final",
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "final",
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "final",
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'final', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "final",
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'final' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('final'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'final': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, identificador] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, identificador] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "total",
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'total': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}"
+     ],
+     "entrada": [
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'total' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('total'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'total'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', -] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é '-', que não pertence ao nível do termo: TERMO' vira ε e o termo termina. O '+'/'-' será tratado pelo nível de cima (EXPR'). É por isso que * e / têm precedência sobre + e -: a multiplicação já foi fechada antes de a soma começar.",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "-"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO",
+      "{op}",
+      "-"
+     ],
+     "entrada": [
+      "-",
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', -] = 7: aplica EXPR' → - TERMO EXPR'.",
+     "explicacao": "Veio '-': a subtração continua com mais um termo. O termo da direita é reconhecido inteiro antes de a subtração ser montada.",
+     "producao": 7,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "-"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO",
+      "{op}"
+     ],
+     "entrada": [
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '-' com '-' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('-'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO"
+     ],
+     "entrada": [
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, identificador] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO'",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "desconto",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'desconto': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 19,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO'",
+      "{id}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'desconto' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('desconto'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 4,
+     "no_criado": null
+    },
+    {
+     "numero": 20,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'desconto'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 21,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "{bin}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 22,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {bin}: cria o nó da operação com o operando da esquerda e o da direita (SUBTRACAO).",
+     "explicacao": "Os dois operandos estão prontos: cria o nó SUBTRACAO (total - desconto), com 'total' à esquerda e 'desconto' à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n4"
+    },
+    {
+     "numero": 23,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 24,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 25,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'final', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n5"
+    },
+    {
+     "numero": 26,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 27,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 27
+  }
+ },
+ "nome = \"Loja": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "nome = \"Loja",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 12,
+   "bytes": 12
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": false,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "nome",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 6
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_LEXICO",
+     "codigo": "STRING_NAO_FECHADA",
+     "lexema": "\"Loja",
+     "linha": 1,
+     "coluna": 8,
+     "mensagem": "A string iniciada com \" não foi fechada antes do fim da linha.",
+     "dica": "Feche a string com \" antes do fim da linha.",
+     "linha_sugerida": "nome = \"Loja\""
+    }
+   ]
+  },
+  "sintatico": {
+   "executado": false,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "motivo": "A análise sintática não foi executada porque há erros léxicos. Corrija-os primeiro: com tokens inválidos, o parser produziria erros que não existem no código original.",
+   "estatisticas": null,
+   "passos": [],
+   "passos_truncados": false,
+   "total_passos": 0
+  }
+ },
+ "total = 2.2 * 20": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "total = 2.2 * 20",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 16,
+   "bytes": 16
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "total",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "LITERAL_REAL",
+     "lexema": "2.2",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "*",
+     "linha": 1,
+     "coluna": 13
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "20",
+     "linha": 1,
+     "coluna": 15
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n6",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 16,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n5",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 16,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "total"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 5,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "total",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n4",
+        "tipo": "MULTIPLICACAO",
+        "rotulo": "Multiplicação",
+        "linha": 1,
+        "coluna": 9,
+        "linha_fim": 1,
+        "coluna_fim": 16,
+        "regra": "TERMO' → * FATOR TERMO'",
+        "atributos": {
+         "operador": "*"
+        },
+        "filhos": [
+         {
+          "id": "n2",
+          "tipo": "NUMERO",
+          "rotulo": "Número",
+          "linha": 1,
+          "coluna": 9,
+          "linha_fim": 1,
+          "coluna_fim": 11,
+          "regra": "FATOR → numero",
+          "atributos": {
+           "valor": "2.2",
+           "tipo_numero": "real"
+          },
+          "filhos": []
+         },
+         {
+          "id": "n3",
+          "tipo": "NUMERO",
+          "rotulo": "Número",
+          "linha": 1,
+          "coluna": 15,
+          "linha_fim": 1,
+          "coluna_fim": 16,
+          "regra": "FATOR → numero",
+          "atributos": {
+           "valor": "20",
+           "tipo_numero": "inteiro"
+          },
+          "filhos": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 6,
+    "profundidade": 4
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'total', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "total",
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'total' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('total'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'total': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "2.2",
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '2.2': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}"
+     ],
+     "entrada": [
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '2.2' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('2.2'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '2.2'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}",
+      "*"
+     ],
+     "entrada": [
+      "*",
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', *] = 10: aplica TERMO' → * FATOR TERMO'.",
+     "explicacao": "Veio '*': o termo continua com mais um fator. A multiplicação é montada aqui, no nível do termo.",
+     "producao": 10,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "*"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}"
+     ],
+     "entrada": [
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '*' com '*' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('*'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "20",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '20': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{num}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '20' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('20'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 4,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '20'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 19,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {bin}: cria o nó da operação com o operando da esquerda e o da direita (MULTIPLICACAO).",
+     "explicacao": "Os dois operandos estão prontos: cria o nó MULTIPLICACAO (2.2 * 20), com '2.2' à esquerda e '20' à direita. Como * e / têm precedência maior, este nó é criado antes de qualquer + ou - que o contenha: fica mais embaixo na árvore e é calculado primeiro.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n4"
+    },
+    {
+     "numero": 20,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 21,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 22,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 23,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'total', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n5"
+    },
+    {
+     "numero": 24,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 25,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 25
+  }
+ },
+ "troco = total /": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "troco = total /",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 15,
+   "bytes": 15
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "troco",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "total",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "/",
+     "linha": 1,
+     "coluna": 15
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [
+    {
+     "id": "n1",
+     "tipo": "IDENTIFICADOR",
+     "rotulo": "Identificador",
+     "linha": 1,
+     "coluna": 1,
+     "linha_fim": 1,
+     "coluna_fim": 5,
+     "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+     "atributos": {
+      "nome": "troco",
+      "papel": "alvo"
+     },
+     "filhos": []
+    },
+    {
+     "id": "n2",
+     "tipo": "IDENTIFICADOR",
+     "rotulo": "Identificador",
+     "linha": 1,
+     "coluna": 9,
+     "linha_fim": 1,
+     "coluna_fim": 13,
+     "regra": "FATOR → identificador",
+     "atributos": {
+      "nome": "total",
+      "papel": "uso"
+     },
+     "filhos": []
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_SINTATICO",
+     "linha": 1,
+     "coluna": 16,
+     "linha_fim": 1,
+     "coluna_fim": 16,
+     "encontrado": "fim do código",
+     "encontrado_tipo": "FIM",
+     "esperado": [
+      "identificador",
+      "número",
+      "string",
+      "("
+     ],
+     "esperados_terminais": [
+      "identificador",
+      "numero",
+      "string",
+      "("
+     ],
+     "regra": "FATOR → identificador | numero | string | ( EXPR )",
+     "celula_tabela": {
+      "nao_terminal": "FATOR",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "mensagem": "Erro sintático na linha 1, coluna 16: o código terminou antes de a construção ser concluída; era esperado identificador, número, string ou '('.",
+     "explicacao": "O operador '/' precisa de um operando à direita, mas o código terminou. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[FATOR, NOVA_LINHA] está vazia: nenhuma alternativa de FATOR pode começar com fim da linha.",
+     "dica": "Complete a expressão depois de '/' com um operando: um número, um nome de variável, uma string ou uma expressão entre parênteses.",
+     "linha_sugerida": "troco = total / 1"
+    }
+   ],
+   "avisos": [],
+   "estatisticas": null,
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "troco",
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "troco",
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "troco",
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'troco', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "troco",
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'troco' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('troco'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'troco': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, identificador] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, identificador] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "total",
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'total': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}"
+     ],
+     "entrada": [
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'total' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('total'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'total'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}",
+      "/"
+     ],
+     "entrada": [
+      "/",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', /] = 11: aplica TERMO' → / FATOR TERMO'.",
+     "explicacao": "Veio '/': o termo continua com mais um fator. A divisão é montada aqui, no nível do termo.",
+     "producao": 11,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "/"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '/' com '/' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('/'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "erro",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Erro sintático na linha 1, coluna 16: o código terminou antes de a construção ser concluída; era esperado identificador, número, string ou '('.",
+     "explicacao": "O operador '/' precisa de um operando à direita, mas o código terminou. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[FATOR, NOVA_LINHA] está vazia: nenhuma alternativa de FATOR pode começar com fim da linha.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 16
+  }
+ },
+ "frete = \"Aviso": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "frete = \"Aviso",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 14,
+   "bytes": 14
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": false,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "frete",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_LEXICO",
+     "codigo": "STRING_NAO_FECHADA",
+     "lexema": "\"Aviso",
+     "linha": 1,
+     "coluna": 9,
+     "mensagem": "A string iniciada com \" não foi fechada antes do fim da linha.",
+     "dica": "Feche a string com \" antes do fim da linha.",
+     "linha_sugerida": "frete = \"Aviso\""
+    }
+   ]
+  },
+  "sintatico": {
+   "executado": false,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "motivo": "A análise sintática não foi executada porque há erros léxicos. Corrija-os primeiro: com tokens inválidos, o parser produziria erros que não existem no código original.",
+   "estatisticas": null,
+   "passos": [],
+   "passos_truncados": false,
+   "total_passos": 0
+  }
+ },
+ "preco = 50 * frete": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "preco = 50 * frete",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 18,
+   "bytes": 18
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "preco",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 7
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "50",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "*",
+     "linha": 1,
+     "coluna": 12
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "frete",
+     "linha": 1,
+     "coluna": 14
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n6",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 18,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n5",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 18,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "preco"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 5,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "preco",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n4",
+        "tipo": "MULTIPLICACAO",
+        "rotulo": "Multiplicação",
+        "linha": 1,
+        "coluna": 9,
+        "linha_fim": 1,
+        "coluna_fim": 18,
+        "regra": "TERMO' → * FATOR TERMO'",
+        "atributos": {
+         "operador": "*"
+        },
+        "filhos": [
+         {
+          "id": "n2",
+          "tipo": "NUMERO",
+          "rotulo": "Número",
+          "linha": 1,
+          "coluna": 9,
+          "linha_fim": 1,
+          "coluna_fim": 10,
+          "regra": "FATOR → numero",
+          "atributos": {
+           "valor": "50",
+           "tipo_numero": "inteiro"
+          },
+          "filhos": []
+         },
+         {
+          "id": "n3",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 14,
+          "linha_fim": 1,
+          "coluna_fim": 18,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "frete",
+           "papel": "uso"
+          },
+          "filhos": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 6,
+    "profundidade": 4
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'preco', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "preco",
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'preco' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('preco'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'preco': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "50",
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '50': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{num}"
+     ],
+     "entrada": [
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '50' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('50'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '50'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}",
+      "*"
+     ],
+     "entrada": [
+      "*",
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', *] = 10: aplica TERMO' → * FATOR TERMO'.",
+     "explicacao": "Veio '*': o termo continua com mais um fator. A multiplicação é montada aqui, no nível do termo.",
+     "producao": 10,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "*"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}"
+     ],
+     "entrada": [
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '*' com '*' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('*'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "frete",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'frete': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{id}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'frete' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('frete'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 4,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'frete'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 19,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {bin}: cria o nó da operação com o operando da esquerda e o da direita (MULTIPLICACAO).",
+     "explicacao": "Os dois operandos estão prontos: cria o nó MULTIPLICACAO (50 * frete), com '50' à esquerda e 'frete' à direita. Como * e / têm precedência maior, este nó é criado antes de qualquer + ou - que o contenha: fica mais embaixo na árvore e é calculado primeiro.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n4"
+    },
+    {
+     "numero": 20,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 21,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 22,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 23,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'preco', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n5"
+    },
+    {
+     "numero": 24,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 25,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 25
+  }
+ },
+ "imposto = preco / 50": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "imposto = preco / 50",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 20,
+   "bytes": 20
+  },
+  "sucesso": true,
+  "lexico": {
+   "sucesso": true,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "imposto",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 9
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "preco",
+     "linha": 1,
+     "coluna": 11
+    },
+    {
+     "tipo": "OPERADOR_ARITMETICO",
+     "lexema": "/",
+     "linha": 1,
+     "coluna": 17
+    },
+    {
+     "tipo": "LITERAL_INTEIRO",
+     "lexema": "50",
+     "linha": 1,
+     "coluna": 19
+    }
+   ],
+   "erros": []
+  },
+  "sintatico": {
+   "executado": true,
+   "sucesso": true,
+   "ast": {
+    "id": "n6",
+    "tipo": "PROGRAMA",
+    "rotulo": "Programa",
+    "linha": 1,
+    "coluna": 1,
+    "linha_fim": 1,
+    "coluna_fim": 20,
+    "regra": "PROGRAMA → LISTA_ATRIB; LISTA_ATRIB → ATRIB LISTA_ATRIB | ε",
+    "atributos": {
+     "quantidade_atribuicoes": 1
+    },
+    "filhos": [
+     {
+      "id": "n5",
+      "tipo": "ATRIBUICAO",
+      "rotulo": "Atribuição",
+      "linha": 1,
+      "coluna": 1,
+      "linha_fim": 1,
+      "coluna_fim": 20,
+      "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+      "atributos": {
+       "nome": "imposto"
+      },
+      "filhos": [
+       {
+        "id": "n1",
+        "tipo": "IDENTIFICADOR",
+        "rotulo": "Identificador",
+        "linha": 1,
+        "coluna": 1,
+        "linha_fim": 1,
+        "coluna_fim": 7,
+        "regra": "ATRIB → identificador = EXPR NOVA_LINHA",
+        "atributos": {
+         "nome": "imposto",
+         "papel": "alvo"
+        },
+        "filhos": []
+       },
+       {
+        "id": "n4",
+        "tipo": "DIVISAO",
+        "rotulo": "Divisão",
+        "linha": 1,
+        "coluna": 11,
+        "linha_fim": 1,
+        "coluna_fim": 20,
+        "regra": "TERMO' → / FATOR TERMO'",
+        "atributos": {
+         "operador": "/"
+        },
+        "filhos": [
+         {
+          "id": "n2",
+          "tipo": "IDENTIFICADOR",
+          "rotulo": "Identificador",
+          "linha": 1,
+          "coluna": 11,
+          "linha_fim": 1,
+          "coluna_fim": 15,
+          "regra": "FATOR → identificador",
+          "atributos": {
+           "nome": "preco",
+           "papel": "uso"
+          },
+          "filhos": []
+         },
+         {
+          "id": "n3",
+          "tipo": "NUMERO",
+          "rotulo": "Número",
+          "linha": 1,
+          "coluna": 19,
+          "linha_fim": 1,
+          "coluna_fim": 20,
+          "regra": "FATOR → numero",
+          "atributos": {
+           "valor": "50",
+           "tipo_numero": "inteiro"
+          },
+          "filhos": []
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "estatisticas": {
+    "nos": 6,
+    "profundidade": 4
+   },
+   "passos": [
+    {
+     "numero": 1,
+     "tipo": "inicio",
+     "pilha": [
+      "$",
+      "PROGRAMA"
+     ],
+     "entrada": [
+      "imposto",
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+     "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 2,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "imposto",
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+     "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
+     "producao": 1,
+     "celula": {
+      "nao_terminal": "PROGRAMA",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 3,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "ATRIB"
+     ],
+     "entrada": [
+      "imposto",
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+     "explicacao": "O próximo token é 'imposto', um identificador: começa uma nova atribuição.",
+     "producao": 2,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 4,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}",
+      "identificador"
+     ],
+     "entrada": [
+      "imposto",
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+     "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
+     "producao": 4,
+     "celula": {
+      "nao_terminal": "ATRIB",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 5,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "=",
+      "{alvo}"
+     ],
+     "entrada": [
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'imposto' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('imposto'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 0,
+     "no_criado": null
+    },
+    {
+     "numero": 6,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR",
+      "="
+     ],
+     "entrada": [
+      "=",
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'imposto': a variável que vai receber o valor.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n1"
+    },
+    {
+     "numero": 7,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR"
+     ],
+     "entrada": [
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 1,
+     "no_criado": null
+    },
+    {
+     "numero": 8,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO"
+     ],
+     "entrada": [
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR, identificador] = 5: aplica EXPR → TERMO EXPR'.",
+     "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
+     "producao": 5,
+     "celula": {
+      "nao_terminal": "EXPR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 9,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "FATOR"
+     ],
+     "entrada": [
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO, identificador] = 9: aplica TERMO → FATOR TERMO'.",
+     "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
+     "producao": 9,
+     "celula": {
+      "nao_terminal": "TERMO",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 10,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}",
+      "identificador"
+     ],
+     "entrada": [
+      "preco",
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, identificador] = 13: aplica FATOR → identificador.",
+     "explicacao": "O fator é o identificador 'preco': um operando, que vira uma folha da árvore.",
+     "producao": 13,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "identificador"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 11,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{id}"
+     ],
+     "entrada": [
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal identificador com 'preco' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('preco'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 2,
+     "no_criado": null
+    },
+    {
+     "numero": 12,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {id}: cria o nó IDENTIFICADOR (IDENTIFICADOR).",
+     "explicacao": "Cria a folha IDENTIFICADOR 'preco'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n2"
+    },
+    {
+     "numero": 13,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}",
+      "/"
+     ],
+     "entrada": [
+      "/",
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', /] = 11: aplica TERMO' → / FATOR TERMO'.",
+     "explicacao": "Veio '/': o termo continua com mais um fator. A divisão é montada aqui, no nível do termo.",
+     "producao": 11,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "/"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 14,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR",
+      "{op}"
+     ],
+     "entrada": [
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal '/' com '/' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('/'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 3,
+     "no_criado": null
+    },
+    {
+     "numero": 15,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "FATOR"
+     ],
+     "entrada": [
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {op}: guarda o operador lido.",
+     "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 16,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{num}",
+      "numero"
+     ],
+     "entrada": [
+      "50",
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+     "explicacao": "O fator é o número '50': um operando, que vira uma folha da árvore.",
+     "producao": 14,
+     "celula": {
+      "nao_terminal": "FATOR",
+      "terminal": "numero"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 17,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}",
+      "{num}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Casa o terminal número com '50' e avança na entrada.",
+     "explicacao": "O topo da pilha e o próximo token são iguais ('50'): o token é consumido e o parser avança para o próximo.",
+     "producao": null,
+     "celula": null,
+     "token": 4,
+     "no_criado": null
+    },
+    {
+     "numero": 18,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'",
+      "{bin}"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+     "explicacao": "Cria a folha NUMERO '50'.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n3"
+    },
+    {
+     "numero": 19,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'",
+      "TERMO'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "Ação {bin}: cria o nó da operação com o operando da esquerda e o da direita (DIVISAO).",
+     "explicacao": "Os dois operandos estão prontos: cria o nó DIVISAO (preco / 50), com 'preco' à esquerda e '50' à direita. Como * e / têm precedência maior, este nó é criado antes de qualquer + ou - que o contenha: fica mais embaixo na árvore e é calculado primeiro.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n4"
+    },
+    {
+     "numero": 20,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA",
+      "EXPR'"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
+     "producao": 12,
+     "celula": {
+      "nao_terminal": "TERMO'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 21,
+     "tipo": "expandir",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}",
+      "NOVA_LINHA"
+     ],
+     "entrada": [
+      "NOVA_LINHA",
+      "$"
+     ],
+     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+     "explicacao": "O próximo token é o fim do código: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
+     "producao": 8,
+     "celula": {
+      "nao_terminal": "EXPR'",
+      "terminal": "NOVA_LINHA"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 22,
+     "tipo": "casar",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB",
+      "{atrib}"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+     "explicacao": "O fim da linha termina a atribuição.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 23,
+     "tipo": "acao",
+     "pilha": [
+      "$",
+      "LISTA_ATRIB"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+     "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'imposto', com o alvo à esquerda e o valor à direita.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": "n5"
+    },
+    {
+     "numero": 24,
+     "tipo": "expandir",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "M[LISTA_ATRIB, $] = 3: aplica LISTA_ATRIB → ε.",
+     "explicacao": "Não há mais tokens: a lista de atribuições termina (LISTA_ATRIB → ε).",
+     "producao": 3,
+     "celula": {
+      "nao_terminal": "LISTA_ATRIB",
+      "terminal": "$"
+     },
+     "token": null,
+     "no_criado": null
+    },
+    {
+     "numero": 25,
+     "tipo": "aceitar",
+     "pilha": [
+      "$"
+     ],
+     "entrada": [
+      "$"
+     ],
+     "acao": "Topo $ e entrada $: a entrada foi aceita.",
+     "explicacao": "A pilha chegou ao $ junto com o fim da entrada: todos os tokens foram usados e o programa segue a gramática.",
+     "producao": null,
+     "celula": null,
+     "token": null,
+     "no_criado": null
+    }
+   ],
+   "passos_truncados": false,
+   "total_passos": 25
+  }
+ },
+ "subtotal = preco @ total": {
+  "recebido": true,
+  "mensagem": "Código recebido com sucesso.",
+  "codigo": "subtotal = preco @ total",
+  "estatisticas": {
+   "linhas": 1,
+   "caracteres": 24,
+   "bytes": 24
+  },
+  "sucesso": false,
+  "lexico": {
+   "sucesso": false,
+   "tokens": [
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "subtotal",
+     "linha": 1,
+     "coluna": 1
+    },
+    {
+     "tipo": "OPERADOR_ATRIBUICAO",
+     "lexema": "=",
+     "linha": 1,
+     "coluna": 10
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "preco",
+     "linha": 1,
+     "coluna": 12
+    },
+    {
+     "tipo": "IDENTIFICADOR",
+     "lexema": "total",
+     "linha": 1,
+     "coluna": 20
+    }
+   ],
+   "erros": [
+    {
+     "tipo": "ERRO_LEXICO",
+     "codigo": "CARACTERE_INVALIDO",
+     "lexema": "@",
+     "linha": 1,
+     "coluna": 18,
+     "mensagem": "O caractere '@' não pertence ao alfabeto da linguagem analisada (o operador @ não faz parte do subconjunto).",
+     "dica": "Apague o '@'. Se a intenção era multiplicar, use o operador '*'.",
+     "linha_sugerida": "subtotal = preco * total"
+    }
+   ]
+  },
+  "sintatico": {
+   "executado": false,
+   "sucesso": false,
+   "ast": null,
+   "arvore_parcial": [],
+   "erros": [],
+   "avisos": [],
+   "motivo": "A análise sintática não foi executada porque há erros léxicos. Corrija-os primeiro: com tokens inválidos, o parser produziria erros que não existem no código original.",
+   "estatisticas": null,
+   "passos": [],
+   "passos_truncados": false,
+   "total_passos": 0
+  }
+ }
+}

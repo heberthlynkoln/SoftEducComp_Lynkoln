@@ -99,6 +99,7 @@ Especificação completa (campos, códigos de erro, tratamento no frontend, exem
 | 3 | Edição e preservação do código (`localStorage`), substituição de conteúdo, envio do código como texto puro. |
 | 4 | Comunicação real `POST /api/analisar` com contrato JSON documentado em `docs/API.md`; backend valida e devolve estrutura de resposta. |
 | 5 | Validações de entrada e tratamento de erros: vazio, só espaços, corpo inválido, campo ausente ou de tipo errado, limite de tamanho, texto não codificável (`CODIGO_INVALIDO`), falha de comunicação, tempo limite, resposta fora do contrato e erro inesperado (tanto no backend quanto na interface). |
+| 6.1 (pós-questionário) | Melhorias pedidas na avaliação parcial: AST desenhada em nós, ligações e folhas, com legenda e ordem de cálculo; passo a passo explicado e focado em precedência; fases e "como corrigir" nos erros; seção Aprender e estudar (fases, glossário, exercícios, jogo de encontrar os erros com tempo, resumo). Detalhes em [docs/etapa4/melhorias-questionario.md](docs/etapa4/melhorias-questionario.md). |
 | 6 (Etapa 4 do roteiro) | Scanner e parser LL(1) com AST; `POST /api/analisar` devolve tokens, AST, passo a passo e erros léxicos e sintáticos; `GET /api/gramatica`; interface com erros por fase, código destacado, AST navegável, tokens, passo a passo e tabela M; gramática, AST e casos de teste documentados. |
 
 A análise semântica (tabela de símbolos, variável usada antes de receber valor) **ainda não está implementada**; será feita na Etapa 5.
@@ -124,6 +125,7 @@ A análise semântica (tabela de símbolos, variável usada antes de receber val
 │   ├── main.py            # rotas e tratamento de erros
 │   ├── schemas.py         # modelos do contrato
 │   ├── processamento.py   # validações e orquestração das análises
+│   ├── dicas.py           # "como corrigir": dicas e linhas sugeridas (validadas)
 │   ├── scanner.py         # análise léxica
 │   ├── gramatica.py       # gramática LL(1), FIRST, FOLLOW e tabela M
 │   ├── parser.py          # parser LL(1), AST e mensagens de erro
@@ -137,6 +139,11 @@ A análise semântica (tabela de símbolos, variável usada antes de receber val
 │   ├── exemplos.js        # programas de exemplo (catálogo)
 │   ├── api.js             # cliente da API (HTTP e classificação das respostas)
 │   ├── analise.js         # exibição de tokens, AST, erros, passo a passo e tabela M
+│   ├── arvore-grafica.js  # desenho da AST em SVG (nós, ligações e folhas)
+│   ├── aprender.js        # seção 4: fases, glossário, exercícios e resumo
+│   ├── jogo.js            # seção 4: jogo "Encontre os erros" (com tempo)
+│   ├── jogo-rodadas.js    # as 100 rodadas do jogo (geradas; gabarito conferido pelo backend)
+│   ├── trilha.js          # trilha de aprendizagem (8 missões) e menu de navegação
 │   ├── app.js             # interações da tela
 │   ├── package.json       # dependências de teste
 │   └── tests/             # testes da interface (fixtures/ = respostas reais do backend)
@@ -149,7 +156,8 @@ A análise semântica (tabela de símbolos, variável usada antes de receber val
 │   └── etapa4/            # casos de teste CT-01 a CT-30, fluxograma e notas para o artigo
 ├── scripts/
 │   ├── verificar-integracao.sh
-│   └── gerar-fixtures.py  # regrava as respostas usadas nos testes da interface
+│   ├── gerar-fixtures.py  # regrava as respostas usadas nos testes da interface
+│   └── gerar-rodadas.py   # gera as 100 rodadas do jogo (determinístico, cada linha conferida pelo analisador)
 ├── docker-compose.yml     # Sobe frontend e backend juntos
 └── README.md
 ```
@@ -203,20 +211,53 @@ Os exemplos ficam em `frontend/exemplos.js` e cobrem as construções do subconj
 
 ## Interface
 
+**Como a tela guia o estudo.** A página foi organizada para o aluno aprender sozinho, seguindo um caminho:
+
+- **Menu fixo no topo:** leva às seções numeradas (1 Código, 2 Resultado, 3 Visualizar, 4 Aprender) e mostra o progresso da trilha (ex.: `3/8`). A seção que está na tela fica destacada.
+- **Trilha de aprendizagem:** 8 missões, na ordem em que o conteúdo se constrói: analisar um programa válido → descobrir os tokens → explorar a árvore → ver a precedência no passo a passo → analisar um código com erro → acertar 3 exercícios → jogar uma rodada → revisar com o resumo. **As missões se marcam sozinhas** quando o aluno faz cada coisa, um aviso diz qual é a próxima, e o botão **Fazer agora** leva ao lugar certo (carregando um exemplo, se preciso). O progresso fica guardado no navegador; a trilha pode ser recolhida ou recomeçada. No celular, só a missão atual aparece completa.
+- **Cada seção começa com um objetivo** (o que fazer ali e o que observar).
+- **Comece aqui:** antes da primeira análise, a seção 2 oferece três atalhos: *Ver um programa válido*, *Ver um programa com erro* e *Escrever meu próprio código*.
+- **Veredito primeiro:** depois de analisar, a primeira coisa na seção 2 é um quadro grande dizendo *Programa válido!*, *Erro léxico* ou *Erro sintático*, com o próximo passo e um botão que leva à árvore ou ao erro. Os detalhes técnicos da comunicação (linhas, bytes, código recebido) ficam recolhidos em *Detalhes técnicos*.
+- **Abas na ordem das fases:** na seção 3, as abas são numeradas **1 Tokens → 2 Árvore → 3 Passo a passo → 4 Gramática** (a Árvore abre primeiro). Cada aba começa com um quadro **🔍 O que observar** (a fase a que pertence e três perguntas para guiar o olhar) e termina com um botão **Próximo**, que leva à aba seguinte; a última leva aos exercícios. As abas da seção 4 também são numeradas e encadeadas (fases → glossário → exercícios → jogo).
+- **Código sempre à vista:** em telas largas, o código analisado fica fixo ao lado das visualizações enquanto se rola a página, para que clicar num nó, token ou passo mostre o trecho correspondente sem perder o desenho de vista.
+
 - **Exemplos prontos:** o seletor (agrupado em "válidos" e "com erro intencional") substitui todo o conteúdo do editor pelo programa escolhido e mostra o que ele demonstra. O código carregado continua editável; ao editá-lo, o seletor volta ao início, e selecionar o mesmo exemplo de novo restaura o original. Escolher um exemplo não envia nada ao backend.
 - **Código-fonte:** campo monoespaçado para escrever ou colar o programa (contador de linhas e caracteres).
 - **Código inicial:** a página abre com um pequeno programa que pode ser editado ou substituído.
 - **Preservação:** o conteúdo fica guardado no navegador (`localStorage`) e volta ao recarregar a página; **Limpar** apaga também essa cópia.
 - **Analisar** (ou `Ctrl + Enter`): envia o código ao backend (`POST /api/analisar`) exatamente como está, inclusive com erros. Campo vazio ou só com espaços é barrado na interface (e o backend valida de novo). Se o backend recusar a entrada, a mensagem dele é exibida; se não houver comunicação (backend fora do ar, sem resposta em 10 s, resposta fora do contrato), a interface informa o motivo e mantém o código no editor.
-- **Resultados (seção 2):** mensagem e contagens do servidor, resumo da análise e **blocos separados por fase**: "Erros léxicos (fase 1)", "Análise sintática não executada" (quando há erro léxico) ou "Erro sintático (fase 2)". O erro sintático mostra a mensagem com linha e coluna, uma explicação em linguagem acessível, o que foi encontrado, os tokens esperados, a regra e a célula da tabela M, além dos botões **Mostrar no código**, **Selecionar no editor** e **Ver na tabela M**.
+- **Análise automática (opcional):** com a opção *"Atualizar a análise e a árvore automaticamente enquanto eu digito"* marcada, a análise roda sozinha cerca de 0,7 s depois que o aluno para de digitar, e a árvore acompanha o texto da caixa. A escolha fica guardada no navegador.
+- **Resultados (seção 2):** mensagem e contagens do servidor, a **linha de fases** (léxica → sintática → semântica, mostrando onde a análise parou) e **blocos separados por fase**: "Erros léxicos (fase 1)", "Análise sintática não executada" (quando há erro léxico) ou "Erro sintático (fase 2)". Cada erro mostra:
+  - a mensagem com linha e coluna e a **linha do código com o marcador `^`** na posição exata;
+  - o selo da fase e uma explicação do que é aquele tipo de erro;
+  - **"Como corrigir"**: uma dica e, quando há correção única, a linha sugerida, que pode ser aplicada com um botão (a sugestão é testada pelo analisador antes de aparecer).
+  
+  O erro sintático também mostra por que o parser parou, o que foi encontrado, os tokens esperados, a regra e a célula da tabela M, com os botões **Mostrar no código**, **Selecionar no editor**, **Ver na tabela M** e **Ver o passo a passo até o erro**.
 - **Seção 3:**
   - **Código analisado** com os tokens destacados por categoria (cor e estilo de sublinhado, com legenda), os erros léxicos sublinhados e o ponto do erro sintático marcado.
-  - **Árvore (AST):** árvore navegável com formas por tipo de nó, expandir/recolher (um a um ou tudo) e navegação por teclado (setas, Enter). Ao selecionar um nó, o trecho correspondente é destacado no código e na tabela de tokens, e aparecem o tipo, a regra gramatical, a posição, o trecho e os atributos. Também há o filtro **Destacar tipo** e **Exportar AST (JSON)**.
+  - **Árvore (AST):**
+    - **Desenho:** nós, ligações e folhas em SVG. Atribuições são retângulos, operações são círculos e folhas (identificadores, números, textos) são pílulas. As ligações levam os rótulos `esq`/`dir` e `alvo`/`valor`, e os selos **1º, 2º…** mostram a ordem de cálculo.
+    - **Interação:** clicar num nó destaca o trecho no código e na tabela de tokens e mostra o tipo, a regra, a posição, os atributos e o motivo da ordem de cálculo. Há `−/+` para recolher e expandir, zoom, arrastar, ajustar à tela e navegação pelas setas.
+    - **Legenda:** explica cada forma e símbolo do desenho.
+    - **Precedência:** o painel **"Por que a árvore tem esta forma?"** lista, para cada atribuição, a ordem das operações e o motivo (precedência, associatividade ou parênteses).
+    - **Lista:** também se pode ver a árvore como lista (acessível a leitores de tela), com o filtro **Destacar tipo** e **Exportar AST (JSON)**.
   - **Tokens:** tabela com categoria, lexema, linha e coluna, contagem por categoria e explicação de token e lexema. Selecionar um token mostra a folha correspondente na árvore.
-  - **Passo a passo:** pilha, entrada e ação de cada passo do parser LL(1), com controles (primeiro, anterior, reproduzir/pausar, próximo, último) e a **árvore em construção**, que cresce de baixo para cima. Quando há erro, mostra o que já tinha sido reconhecido.
+  - **Passo a passo:** os controles, a explicação, o passo atual e a árvore em construção ficam numa **janela de tamanho fixo**: durante a reprodução só o conteúdo dela muda, a página não se mexe e o botão *Pausar* fica sempre no mesmo lugar (a barra de espaço dentro da janela também reproduz e pausa). A tabela com todos os passos e o código rolam só dentro das próprias caixas. Mostra pilha, entrada e ação de cada passo do parser LL(1), com a **explicação em linguagem simples** do que está acontecendo (inclusive por que `*` fica mais embaixo que `+`). Tem controles (primeiro, anterior, reproduzir/pausar, próximo, último e **Próximo nó criado**), legenda dos símbolos da pilha e a **árvore em construção desenhada**, que cresce de baixo para cima, com os nós futuros tracejados. Quando há erro, mostra o que já tinha sido reconhecido.
   - **Gramática e tabela M:** produções numeradas, terminais e tokens, FIRST e FOLLOW, e a tabela M com a célula do passo atual contornada e a célula do erro marcada com ✗.
-- **Programas grandes:** a análise é completa, mas a interface limita o que desenha para não travar: até 3.000 linhas na tabela de tokens, destaque do código até 6.000 tokens, 2.000 passos no passo a passo e nós da árvore criados só ao expandir.
+- **Aprender e estudar (seção 4, sempre disponível):**
+  - **Como funciona um compilador:** as 6 fases, com entrada, saída, exemplo e erros de cada uma.
+  - **Glossário e símbolos:** 26 termos com busca e "Ver exemplo", e a tabela da notação (→, |, ε, $, ', {ação}…).
+  - **Exercícios:** 14 questões corrigidas na hora, com explicação e placar.
+  - **Jogo, encontre os erros:** no estilo do jogo dos 7 erros. São **100 rodadas** em três níveis: fácil (30 rodadas, 3 erros em 6 linhas), médio (40 rodadas, 4 erros em 7 ou 8 linhas) e difícil (30 rodadas, 5 erros em 8 ou 9 linhas). Cada rodada mostra um código com erros léxicos e sintáticos escondidos entre linhas corretas, e o aluno clica onde cada erro está antes de o tempo acabar.
+    - **Cada acerto:** é circulado no código e mostra a explicação (fase, mensagem, como corrigir e a linha corrigida).
+    - **Penalidades:** clique errado custa 5 s; dica custa 10 s.
+    - **Fim da rodada:** os erros que faltaram aparecem tracejados e explicados. O tempo que sobrou vira bônus, e o recorde fica guardado no navegador.
+    - **Progresso:** há um botão de rodada aleatória, que prioriza as rodadas ainda não concluídas, e a contagem de rodadas concluídas fica guardada no navegador.
+    - **Gabarito:** as posições dos erros vêm do próprio analisador, que recebe cada linha separadamente.
+  - **Resumo para revisão:** 8 tópicos e um checklist, com impressão ou PDF.
+- **Programas grandes:** a análise é completa, mas a interface limita o que desenha para não travar: até 3.000 linhas na tabela de tokens, destaque do código até 6.000 tokens, 2.000 passos no passo a passo, desenho da árvore até 600 nós (acima disso, use a lista) e nós da lista criados só ao expandir.
 - **Limpar:** zera editor, exemplo selecionado e resultados.
+- **Versão:** o rodapé mostra a versão carregada (ex.: `versão 2026-12-02c`). O Nginx manda `Cache-Control: no-cache` e o `index.html` carrega os arquivos com `?v=<versão>`, para que o navegador não continue usando arquivos antigos depois de uma atualização.
 - Limite: 100.000 caracteres. Observação: o navegador converte quebras `\r\n` coladas no campo em `\n`.
 
 ## Testes automatizados
@@ -237,6 +278,8 @@ python -m pytest
 | `test_gramatica.py` | gramática LL(1) sem conflitos; FIRST, FOLLOW e tabela M comparados com o cálculo manual |
 | `test_parser.py` | AST comparada com referências escritas à mão; precedência e associatividade; posições; erros sintáticos (posição, encontrado, esperados, explicação); passo a passo; limites |
 | `test_analise_sintatica.py` | endpoint com tokens + AST + erros; decisão D1; exemplos da interface (CT-27); consistência entre tokens e AST; `/api/gramatica` |
+| `test_jogo.py` | gabarito das 100 rodadas do jogo: cada rodada tem exatamente o número de erros anunciado, um por linha, com dica; todas misturam erros léxicos e sintáticos; nenhuma se repete; o gerador reproduz exatamente o arquivo gravado |
+| `test_dicas.py` | dicas de correção (cada linha sugerida é reaplicada e o erro daquela linha some) e explicações didáticas do passo a passo (precedência, associatividade, parênteses) |
 | `test_fixtures_frontend.py` | as respostas gravadas para os testes da interface estão atualizadas (se falhar, rode `python scripts/gerar-fixtures.py`) |
 | `test_analisar.py` | requisições válidas: status 200, formato e conteúdo da resposta, texto devolvido sem alteração (caracteres especiais, CRLF, erros intencionais), limite exato |
 | `test_erros.py` | campo ausente ou de tipo inválido, vazio, só espaços, acima do limite, corpo que não é JSON, método/rota inválidos, falha interna (500) — sempre no formato padrão de erro |
@@ -257,6 +300,8 @@ npm test
 | `interface.test.js` | elementos da tela, edição, preservação, envio, caracteres especiais |
 | `exemplos.test.js` | cada exemplo: seleção, código carregado, substituição, edição e independência das demais funções |
 | `comunicacao.test.js` | `api.js` e a exibição dos retornos, com o backend simulado: cada tipo de resposta (200, 400, 413, 422, 5xx sem formato padrão, resposta fora do contrato), falha de rede e tempo limite |
+| `layout.test.js` | layout didático: menu e seções numeradas com objetivo, "Comece aqui", veredito antes dos detalhes técnicos, abas na ordem das fases com "O que observar" e "Próximo", trilha de aprendizagem (cada missão marcada pelo que o aluno faz, "Fazer agora", progresso guardado, recomeçar, recolher, sem armazenamento), passo a passo em janela fixa (a reprodução não rola a página, barra de espaço) |
+| `didatico.test.js` | melhorias do questionário: desenho da AST (formas, ligações, ordem de cálculo, clique, recolher, teclado, zoom), legenda, passo a passo com precedência, fases e "como corrigir", seção Aprender e estudar, jogo de encontrar os erros (acerto, tolerância, penalidade, dica, tempo esgotado, bônus, recorde), análise automática |
 | `analise.test.js` | árvore (precedência, teclado, expandir/recolher, filtro, exportação), destaque no código e nos tokens, erros por fase, passo a passo, tabela M, entradas grandes, HTML exibido como texto |
 | `integracao.test.js` | **backend real**: o teste inicia o uvicorn, a interface envia por HTTP de verdade e confere-se resposta, status e cabeçalhos; cada exemplo mostra o resultado do seu grupo; consistência entre tokens, código e árvore. Se o Python não estiver disponível, esses testes são ignorados com aviso |
 
@@ -301,11 +346,11 @@ Registro completo, com a linha de base, as falhas encontradas e as correções: 
 
 | Verificação | Comando | Situação (24/11/2026) |
 |---|---|---|
-| Suíte do backend | `cd backend && python -m pytest` | **247 aprovados**, 0 reprovados |
-| Suíte do frontend (incluindo integração com o backend real) | `cd frontend && npm install && npm test` | **229 aprovados**, 0 reprovados |
+| Suíte do backend | `cd backend && python -m pytest` | **501 aprovados**, 0 reprovados (02/12/2026) |
+| Suíte do frontend (incluindo integração com o backend real) | `cd frontend && npm install && npm test` | **303 aprovados**, 0 reprovados (02/12/2026) |
 | Casos de teste CT-01 a CT-28 | ver `docs/etapa4/casos-de-teste.md` | 28 aprovados; CT-29 e CT-30 previstos para a Etapa 5 |
 | Verificação pelo Nginx com os contêineres no ar | `scripts/verificar-integracao.sh` | **Pendente** com Docker (17 de 17 OK contra um servidor substituto; ver registro) |
-| `docker compose up --build` | — | **Pendente** (Docker Hub inacessível no ambiente usado) |
+| `docker compose up --build` | — | OK em 25/11/2026 com a versão da Etapa 4 (Windows, Docker Desktop). **Refazer** com a versão de 02/12/2026 (layout didático) |
 | Instalação limpa seguindo este README | seção "Validação de instalação limpa" | **Pendente** |
 
 ## Limitações conhecidas

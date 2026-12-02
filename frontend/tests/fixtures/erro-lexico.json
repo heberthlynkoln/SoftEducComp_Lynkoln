@@ -73,7 +73,9 @@
     "lexema": "@",
     "linha": 1,
     "coluna": 7,
-    "mensagem": "O caractere '@' não pertence ao alfabeto da linguagem analisada (o operador @ não faz parte do subconjunto)."
+    "mensagem": "O caractere '@' não pertence ao alfabeto da linguagem analisada (o operador @ não faz parte do subconjunto).",
+    "dica": "Apague o '@'. Se a intenção era multiplicar, use o operador '*'.",
+    "linha_sugerida": "a = 1 * 2"
    }
   ]
  },

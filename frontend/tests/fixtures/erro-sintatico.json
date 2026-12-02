@@ -228,7 +228,9 @@
     },
     "token": 11,
     "mensagem": "Erro sintático na linha 2, coluna 14: era esperado identificador, número, string ou '(', mas o parser encontrou o operador '*'.",
-    "explicacao": "O operador '+' precisa de um operando à direita: dois operadores seguidos ('+' e '*') não formam uma expressão. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[TERMO, *] está vazia: nenhuma alternativa de TERMO pode começar com '*'."
+    "explicacao": "O operador '+' precisa de um operando à direita: dois operadores seguidos ('+' e '*') não formam uma expressão. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[TERMO, *] está vazia: nenhuma alternativa de TERMO pode começar com '*'.",
+    "dica": "Apague um dos operadores ('+' ou '*') ou coloque um operando entre eles.",
+    "linha_sugerida": "b = 2 * (3 + 4)"
    }
   ],
   "avisos": [],
@@ -253,6 +255,7 @@
      "…"
     ],
     "acao": "Início: a pilha contém $ e o símbolo inicial PROGRAMA.",
+    "explicacao": "O parser começa com $ (marca de fim) e PROGRAMA (símbolo inicial) na pilha. A cada passo, compara o topo da pilha com o próximo token da entrada.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -277,6 +280,7 @@
      "…"
     ],
     "acao": "M[PROGRAMA, identificador] = 1: aplica PROGRAMA → LISTA_ATRIB.",
+    "explicacao": "Um programa é uma lista de atribuições (PROGRAMA → LISTA_ATRIB).",
     "producao": 1,
     "celula": {
      "nao_terminal": "PROGRAMA",
@@ -305,6 +309,7 @@
      "…"
     ],
     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+    "explicacao": "O próximo token é 'a', um identificador: começa uma nova atribuição.",
     "producao": 2,
     "celula": {
      "nao_terminal": "LISTA_ATRIB",
@@ -338,6 +343,7 @@
      "…"
     ],
     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+    "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
     "producao": 4,
     "celula": {
      "nao_terminal": "ATRIB",
@@ -370,6 +376,7 @@
      "…"
     ],
     "acao": "Casa o terminal identificador com 'a' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('a'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 0,
@@ -398,6 +405,7 @@
      "…"
     ],
     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+    "explicacao": "Cria a folha IDENTIFICADOR 'a': a variável que vai receber o valor.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -425,6 +433,7 @@
      "…"
     ],
     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 1,
@@ -453,6 +462,7 @@
      "…"
     ],
     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+    "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
     "producao": 5,
     "celula": {
      "nao_terminal": "EXPR",
@@ -485,6 +495,7 @@
      "…"
     ],
     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+    "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
     "producao": 9,
     "celula": {
      "nao_terminal": "TERMO",
@@ -518,6 +529,7 @@
      "…"
     ],
     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+    "explicacao": "O fator é o número '1': um operando, que vira uma folha da árvore.",
     "producao": 14,
     "celula": {
      "nao_terminal": "FATOR",
@@ -550,6 +562,7 @@
      "…"
     ],
     "acao": "Casa o terminal número com '1' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('1'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 2,
@@ -578,6 +591,7 @@
      "…"
     ],
     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+    "explicacao": "Cria a folha NUMERO '1'.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -605,6 +619,7 @@
      "…"
     ],
     "acao": "M[TERMO', NOVA_LINHA] = 12: aplica TERMO' → ε.",
+    "explicacao": "O próximo token é o fim da linha: não há * nem / em seguida, então o termo termina (TERMO' → ε).",
     "producao": 12,
     "celula": {
      "nao_terminal": "TERMO'",
@@ -634,6 +649,7 @@
      "…"
     ],
     "acao": "M[EXPR', NOVA_LINHA] = 8: aplica EXPR' → ε.",
+    "explicacao": "O próximo token é o fim da linha: não há + nem - em seguida, então a expressão termina aqui (EXPR' → ε).",
     "producao": 8,
     "celula": {
      "nao_terminal": "EXPR'",
@@ -662,6 +678,7 @@
      "…"
     ],
     "acao": "Casa NOVA_LINHA com o fim da linha e avança.",
+    "explicacao": "O fim da linha termina a atribuição.",
     "producao": null,
     "celula": null,
     "token": 3,
@@ -686,6 +703,7 @@
      "…"
     ],
     "acao": "Ação {atrib}: cria o nó ATRIBUICAO com o alvo e a expressão (ATRIBUICAO).",
+    "explicacao": "A expressão está completa: cria a ATRIBUICAO de 'a', com o alvo à esquerda e o valor à direita.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -711,6 +729,7 @@
      "…"
     ],
     "acao": "M[LISTA_ATRIB, identificador] = 2: aplica LISTA_ATRIB → ATRIB LISTA_ATRIB.",
+    "explicacao": "O próximo token é 'b', um identificador: começa uma nova atribuição.",
     "producao": 2,
     "celula": {
      "nao_terminal": "LISTA_ATRIB",
@@ -744,6 +763,7 @@
      "…"
     ],
     "acao": "M[ATRIB, identificador] = 4: aplica ATRIB → identificador = EXPR NOVA_LINHA.",
+    "explicacao": "Uma atribuição tem a forma identificador = expressão, terminada pelo fim da linha.",
     "producao": 4,
     "celula": {
      "nao_terminal": "ATRIB",
@@ -776,6 +796,7 @@
      "…"
     ],
     "acao": "Casa o terminal identificador com 'b' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('b'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 4,
@@ -804,6 +825,7 @@
      "…"
     ],
     "acao": "Ação {alvo}: cria o nó IDENTIFICADOR do lado esquerdo da atribuição (IDENTIFICADOR).",
+    "explicacao": "Cria a folha IDENTIFICADOR 'b': a variável que vai receber o valor.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -831,6 +853,7 @@
      "…"
     ],
     "acao": "Casa o terminal '=' com '=' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('='): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 5,
@@ -859,6 +882,7 @@
      "…"
     ],
     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+    "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
     "producao": 5,
     "celula": {
      "nao_terminal": "EXPR",
@@ -891,6 +915,7 @@
      "…"
     ],
     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+    "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
     "producao": 9,
     "celula": {
      "nao_terminal": "TERMO",
@@ -924,6 +949,7 @@
      "…"
     ],
     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+    "explicacao": "O fator é o número '2': um operando, que vira uma folha da árvore.",
     "producao": 14,
     "celula": {
      "nao_terminal": "FATOR",
@@ -956,6 +982,7 @@
      "…"
     ],
     "acao": "Casa o terminal número com '2' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('2'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 6,
@@ -984,6 +1011,7 @@
      "…"
     ],
     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+    "explicacao": "Cria a folha NUMERO '2'.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -1016,6 +1044,7 @@
      "…"
     ],
     "acao": "M[TERMO', *] = 10: aplica TERMO' → * FATOR TERMO'.",
+    "explicacao": "Veio '*': o termo continua com mais um fator. A multiplicação é montada aqui, no nível do termo.",
     "producao": 10,
     "celula": {
      "nao_terminal": "TERMO'",
@@ -1049,6 +1078,7 @@
      "$"
     ],
     "acao": "Casa o terminal '*' com '*' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('*'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 7,
@@ -1078,6 +1108,7 @@
      "$"
     ],
     "acao": "Ação {op}: guarda o operador lido.",
+    "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -1111,6 +1142,7 @@
      "$"
     ],
     "acao": "M[FATOR, (] = 16: aplica FATOR → ( EXPR ).",
+    "explicacao": "Um '(' abre uma expressão completa dentro do fator: tudo entre parênteses é resolvido como um único operando, por isso os parênteses mudam a ordem das operações.",
     "producao": 16,
     "celula": {
      "nao_terminal": "FATOR",
@@ -1145,6 +1177,7 @@
      "$"
     ],
     "acao": "Casa o terminal '(' com '(' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('('): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 8,
@@ -1175,6 +1208,7 @@
      "$"
     ],
     "acao": "Ação {abre}: marca a abertura do parêntese.",
+    "explicacao": "Marca onde o parêntese abriu; o nó Agrupamento será criado quando ele fechar.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -1206,6 +1240,7 @@
      "$"
     ],
     "acao": "M[EXPR, numero] = 5: aplica EXPR → TERMO EXPR'.",
+    "explicacao": "Uma expressão é uma soma/subtração de TERMOS. O parser começa pelo termo, o nível de * e /: tudo o que é multiplicação ou divisão será resolvido dentro dele, antes de qualquer + ou -.",
     "producao": 5,
     "celula": {
      "nao_terminal": "EXPR",
@@ -1241,6 +1276,7 @@
      "$"
     ],
     "acao": "M[TERMO, numero] = 9: aplica TERMO → FATOR TERMO'.",
+    "explicacao": "Um termo é uma multiplicação/divisão de FATORES (o nível de maior precedência entre os operadores).",
     "producao": 9,
     "celula": {
      "nao_terminal": "TERMO",
@@ -1277,6 +1313,7 @@
      "$"
     ],
     "acao": "M[FATOR, numero] = 14: aplica FATOR → numero.",
+    "explicacao": "O fator é o número '3': um operando, que vira uma folha da árvore.",
     "producao": 14,
     "celula": {
      "nao_terminal": "FATOR",
@@ -1311,6 +1348,7 @@
      "$"
     ],
     "acao": "Casa o terminal número com '3' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('3'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 9,
@@ -1341,6 +1379,7 @@
      "$"
     ],
     "acao": "Ação {num}: cria o nó NUMERO (NUMERO).",
+    "explicacao": "Cria a folha NUMERO '3'.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -1370,6 +1409,7 @@
      "$"
     ],
     "acao": "M[TERMO', +] = 12: aplica TERMO' → ε.",
+    "explicacao": "O próximo token é '+', que não pertence ao nível do termo: TERMO' vira ε e o termo termina. O '+'/'-' será tratado pelo nível de cima (EXPR'). É por isso que * e / têm precedência sobre + e -: a multiplicação já foi fechada antes de a soma começar.",
     "producao": 12,
     "celula": {
      "nao_terminal": "TERMO'",
@@ -1406,6 +1446,7 @@
      "$"
     ],
     "acao": "M[EXPR', +] = 6: aplica EXPR' → + TERMO EXPR'.",
+    "explicacao": "Veio '+': a soma continua com mais um termo. O termo da direita é reconhecido INTEIRO antes de a adição ser montada, por isso uma multiplicação nele fica mais embaixo na árvore.",
     "producao": 6,
     "celula": {
      "nao_terminal": "EXPR'",
@@ -1440,6 +1481,7 @@
      "$"
     ],
     "acao": "Casa o terminal '+' com '+' e avança na entrada.",
+    "explicacao": "O topo da pilha e o próximo token são iguais ('+'): o token é consumido e o parser avança para o próximo.",
     "producao": null,
     "celula": null,
     "token": 10,
@@ -1470,6 +1512,7 @@
      "$"
     ],
     "acao": "Ação {op}: guarda o operador lido.",
+    "explicacao": "Guarda o operador lido: ele será usado quando o operando da direita estiver pronto.",
     "producao": null,
     "celula": null,
     "token": null,
@@ -1500,6 +1543,7 @@
      "$"
     ],
     "acao": "Erro sintático na linha 2, coluna 14: era esperado identificador, número, string ou '(', mas o parser encontrou o operador '*'.",
+    "explicacao": "O operador '+' precisa de um operando à direita: dois operadores seguidos ('+' e '*') não formam uma expressão. Uma expressão começa por um identificador, um número, uma string ou '('. Na tabela M, a célula M[TERMO, *] está vazia: nenhuma alternativa de TERMO pode começar com '*'.",
     "producao": null,
     "celula": null,
     "token": null,

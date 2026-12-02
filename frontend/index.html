@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Visualizador de Análise Sintática — Python</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2026-12-02c">
 </head>
 <body>
   <header class="topo">
@@ -19,9 +19,34 @@
     </div>
   </header>
 
+  <nav class="menu" aria-label="Seções da página">
+    <a href="#trilha" class="menu-trilha">🎯 Trilha <span id="menu-progresso" class="menu-progresso">0/8</span></a>
+    <a href="#secao-entrada"><span class="num">1</span> Código</a>
+    <a href="#secao-resultados"><span class="num">2</span> Resultado</a>
+    <a href="#secao-analise"><span class="num">3</span> Visualizar</a>
+    <a href="#secao-aprender"><span class="num">4</span> Aprender</a>
+  </nav>
+
   <main class="painel">
-    <section class="cartao" aria-labelledby="titulo-entrada">
-      <h2 id="titulo-entrada">1. Escreva ou escolha um programa</h2>
+    <section id="trilha" class="cartao largo trilha" aria-labelledby="titulo-trilha">
+      <div class="trilha-cabecalho">
+        <h2 id="titulo-trilha">🎯 Sua trilha de aprendizagem</h2>
+        <button type="button" id="trilha-alternar" class="secundario pequeno" aria-expanded="true" aria-controls="trilha-corpo">Recolher</button>
+      </div>
+      <div id="trilha-corpo">
+        <p class="objetivo">Siga as missões em ordem: cada uma mostra uma parte do compilador. Elas se marcam sozinhas quando
+           você as cumpre, e o botão <strong>Fazer agora</strong> leva você direto ao lugar certo.</p>
+        <div class="trilha-progresso" aria-hidden="true"><div id="trilha-barra" class="trilha-barra"></div></div>
+        <p id="trilha-resumo" class="ajuda" aria-live="polite"></p>
+        <ol id="trilha-missoes" class="trilha-missoes"></ol>
+        <button type="button" id="trilha-recomecar" class="link" hidden>Recomeçar a trilha</button>
+      </div>
+    </section>
+
+    <section id="secao-entrada" class="cartao" aria-labelledby="titulo-entrada">
+      <h2 id="titulo-entrada"><span class="num-secao" aria-hidden="true">1</span> Escreva ou escolha um programa</h2>
+      <p class="objetivo">Comece por um <strong>exemplo pronto</strong> ou escreva atribuições como <code>total = preco * (qtd + 1)</code>.
+         Errar de propósito também ensina: experimente tirar um parêntese!</p>
 
       <div class="campo">
         <label for="seletor-exemplos">Exemplos prontos</label>
@@ -46,6 +71,10 @@
         <button id="btn-limpar" type="button" class="secundario">Limpar</button>
         <span class="ajuda">Atalho: Ctrl + Enter</span>
       </div>
+      <label class="opcao-auto" for="analise-automatica">
+        <input type="checkbox" id="analise-automatica">
+        Atualizar a análise e a árvore automaticamente enquanto eu digito
+      </label>
 
       <details class="escopo">
         <summary>O que este analisador aceita?</summary>
@@ -60,8 +89,9 @@
       </details>
     </section>
 
-    <section class="cartao" aria-labelledby="titulo-resultados">
-      <h2 id="titulo-resultados">2. Resultados</h2>
+    <section id="secao-resultados" class="cartao secao-resultados" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados"><span class="num-secao" aria-hidden="true">2</span> Resultado da análise</h2>
+      <p class="objetivo">Veja se o programa passou pelas fases do compilador e, se houver erro, <strong>onde</strong> e <strong>como corrigir</strong>.</p>
       <div id="resultados" class="resultados" aria-live="polite" data-estado="inicial">
         <p class="vazio">Os resultados aparecerão aqui: mensagens de validação, o resumo da análise e
            os erros léxicos e sintáticos (com posição e tokens esperados).</p>
@@ -70,7 +100,10 @@
     </section>
 
     <section id="secao-analise" class="cartao largo" aria-labelledby="titulo-analise" data-resultado="nenhum" hidden>
-      <h2 id="titulo-analise">3. Tokens, árvore sintática e passo a passo</h2>
+      <h2 id="titulo-analise"><span class="num-secao" aria-hidden="true">3</span> Veja como o compilador enxerga o seu código</h2>
+      <p class="objetivo">Siga as abas na ordem das fases: primeiro os <strong>tokens</strong>, depois a <strong>árvore</strong>, o
+         <strong>passo a passo</strong> do parser e a <strong>gramática</strong>. O código fica sempre visível à esquerda: clique em
+         qualquer coisa para ver o trecho correspondente.</p>
 
       <div class="analise-layout">
         <div class="analise-codigo">
@@ -85,13 +118,22 @@
 
         <div class="analise-abas">
           <div class="abas" role="tablist" aria-label="Visualizações da análise">
-            <button type="button" role="tab" id="aba-arvore" aria-controls="painel-arvore" aria-selected="true">Árvore (AST)</button>
-            <button type="button" role="tab" id="aba-tokens" aria-controls="painel-tokens" aria-selected="false" tabindex="-1">Tokens</button>
-            <button type="button" role="tab" id="aba-passos" aria-controls="painel-passos" aria-selected="false" tabindex="-1">Passo a passo</button>
-            <button type="button" role="tab" id="aba-gramatica" aria-controls="painel-gramatica" aria-selected="false" tabindex="-1">Gramática e tabela M</button>
+            <button type="button" role="tab" id="aba-tokens" aria-controls="painel-tokens" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">1</span>Tokens</button>
+            <button type="button" role="tab" id="aba-arvore" aria-controls="painel-arvore" aria-selected="true"><span class="num-aba" aria-hidden="true">2</span>Árvore (AST)</button>
+            <button type="button" role="tab" id="aba-passos" aria-controls="painel-passos" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">3</span>Passo a passo</button>
+            <button type="button" role="tab" id="aba-gramatica" aria-controls="painel-gramatica" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">4</span>Gramática e tabela M</button>
           </div>
 
           <div id="painel-arvore" role="tabpanel" aria-labelledby="aba-arvore" class="painel-aba">
+            <aside class="observar" aria-label="O que observar">
+              <p class="observar-fase">Fase 2 · Análise sintática</p>
+              <p class="observar-titulo">🔍 O que observar</p>
+              <ul>
+                <li>Qual operação ficou <strong>mais embaixo</strong>? Ela é calculada primeiro: confira os selos 1º, 2º…</li>
+                <li>Quais nós são <strong>folhas</strong> (sem filhos)? E quais são nós internos?</li>
+                <li>Clique num nó: que trecho do código ele representa?</li>
+              </ul>
+            </aside>
             <details class="explicacao">
               <summary>O que é a árvore sintática abstrata?</summary>
               <p>O parser verifica se os tokens seguem a gramática e organiza o programa em uma hierarquia: a
@@ -104,17 +146,81 @@
                  onde mudaram a organização. A derivação completa está na aba <em>Passo a passo</em>.</p>
             </details>
             <div class="barra-ferramentas" role="toolbar" aria-label="Ações da árvore">
-              <button type="button" id="btn-expandir" class="secundario">Expandir tudo</button>
-              <button type="button" id="btn-recolher" class="secundario">Recolher tudo</button>
-              <label class="inline" for="filtro-tipo">Destacar tipo</label>
-              <select id="filtro-tipo"><option value="">Todos os nós</option></select>
-              <button type="button" id="btn-exportar" class="secundario">Exportar AST (JSON)</button>
+              <span class="grupo-visao" role="radiogroup" aria-label="Forma de visualização">
+                <label><input type="radio" name="visao-arvore" value="desenho" id="visao-desenho" checked> Desenho (nós e ligações)</label>
+                <label><input type="radio" name="visao-arvore" value="lista" id="visao-lista"> Lista</label>
+              </span>
+              <span class="grupo-ferramentas" role="group" aria-label="Zoom">
+                <button type="button" id="btn-zoom-mais" class="secundario so-desenho" aria-label="Aumentar o zoom">＋</button>
+                <button type="button" id="btn-zoom-menos" class="secundario so-desenho" aria-label="Diminuir o zoom">－</button>
+                <button type="button" id="btn-ajustar" class="secundario so-desenho">Ajustar à tela</button>
+              </span>
+              <span class="grupo-ferramentas" role="group" aria-label="Exibição dos nós">
+                <label class="inline so-desenho"><input type="checkbox" id="mostrar-ordem" checked> Ordem de cálculo</label>
+                <button type="button" id="btn-expandir" class="secundario">Expandir tudo</button>
+                <button type="button" id="btn-recolher" class="secundario">Recolher tudo</button>
+              </span>
+              <span class="grupo-ferramentas" role="group" aria-label="Destacar e exportar">
+                <label class="inline" for="filtro-tipo">Destacar tipo</label>
+                <select id="filtro-tipo"><option value="">Todos os nós</option></select>
+                <button type="button" id="btn-exportar" class="secundario">Exportar AST (JSON)</button>
+              </span>
             </div>
             <p id="info-arvore" class="ajuda" aria-live="polite"></p>
-            <div id="arvore" class="arvore" role="tree" aria-label="Árvore sintática abstrata"></div>
+            <div id="arvore-desenho" class="arvore-desenho"></div>
+            <p class="ajuda so-desenho">Clique num nó para ver o trecho do código; use o botão −/+ embaixo de um nó para
+               recolher ou expandir seus filhos; arraste para mover; Ctrl + roda do mouse dá zoom. Com o desenho em foco,
+               as setas percorrem os nós.</p>
+            <div id="arvore" class="arvore" role="tree" aria-label="Árvore sintática abstrata" hidden></div>
+
+            <details id="legenda-ast" class="legenda-ast" open>
+              <summary>Legenda: o que significa cada símbolo da árvore</summary>
+              <ul class="lista-legenda">
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-programa" x="2" y="3" width="60" height="22" rx="4"/></svg>
+                  <span><strong>Programa</strong> — a <em>raiz</em>: o nó de cima, que reúne todas as atribuições, na ordem do código.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-atribuicao" x="2" y="3" width="60" height="22" rx="4"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">= x</text></svg>
+                  <span><strong>Atribuição</strong> (retângulo com <code>= nome</code>) — <em>nó interno</em>. A ligação <code>alvo</code> leva à variável que recebe o valor; a ligação <code>valor</code>, à expressão.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><circle class="forma-no f-operacao" cx="32" cy="14" r="12"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">+</text></svg>
+                  <span><strong>Operação</strong> (círculo com <code>+ - * /</code>) — <em>nó interno</em> com dois filhos: <code>esq</code> (operando da esquerda) e <code>dir</code> (da direita). Quanto <em>mais embaixo</em>, mais cedo é calculada: é assim que a árvore mostra a precedência.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-agrupamento" x="2" y="3" width="60" height="22" rx="10" stroke-dasharray="5 3"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">( )</text></svg>
+                  <span><strong>Agrupamento</strong> (contorno tracejado) — os parênteses: a expressão de dentro é resolvida inteira e vira um único operando.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-identificador" x="2" y="3" width="60" height="22" rx="11"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">preco</text></svg>
+                  <span><strong>Identificador</strong> (pílula) — <em>folha</em>: nome de variável. Não tem filhos.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-numero" x="2" y="3" width="60" height="22" rx="11"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">10</text></svg>
+                  <span><strong>Número</strong> (pílula) — <em>folha</em>: um valor numérico, inteiro ou real.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><rect class="forma-no f-texto" x="2" y="3" width="60" height="22" rx="11"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">"Ana"</text></svg>
+                  <span><strong>Texto</strong> (pílula) — <em>folha</em>: uma string entre aspas.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><line class="ligacao" x1="10" y1="4" x2="54" y2="24"/></svg>
+                  <span><strong>Ligação</strong> — liga o pai (em cima) ao filho (embaixo). Rótulos: <code>esq</code>/<code>dir</code> nas operações, <code>alvo</code>/<code>valor</code> na atribuição.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><g class="ordem" transform="translate(32,14)"><circle r="10"/><text text-anchor="middle" y="4">1º</text></g></svg>
+                  <span><strong>Ordem de cálculo</strong> (1º, 2º…) — em que ordem as operações de cada atribuição são feitas: primeiro as mais profundas.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><g class="alternar-svg" transform="translate(32,14)"><circle r="8"/><text text-anchor="middle" y="4">−</text></g></svg>
+                  <span><strong>−/+</strong> — recolhe ou expande os filhos de um nó.</span></li>
+                <li><svg class="icone-legenda" viewBox="0 0 64 28" aria-hidden="true"><g class="no-g fantasma"><rect class="forma-no" x="2" y="3" width="60" height="22" rx="4"/><text x="32" y="18" text-anchor="middle" class="rotulo-no-svg">?</text></g></svg>
+                  <span><strong>Nó tracejado com ?</strong> (no passo a passo) — nó que o parser ainda vai criar.</span></li>
+              </ul>
+              <p class="ajuda">Nó interno = tem filhos (comandos e operações). Folha = não tem filhos (identificadores, números e textos). As cores só reforçam as formas.</p>
+            </details>
+
+            <section id="ordem-calculo" class="ordem-calculo" aria-labelledby="titulo-ordem">
+              <h3 id="titulo-ordem">Por que a árvore tem esta forma? (precedência)</h3>
+              <div id="lista-ordem"></div>
+            </section>
+            <div class="proximo-passo">
+              <button type="button" class="primario" data-ir-aba="aba-passos">Próximo: <span class="num-aba" aria-hidden="true">3</span> Passo a passo — veja a árvore sendo construída →</button>
+            </div>
           </div>
 
           <div id="painel-tokens" role="tabpanel" aria-labelledby="aba-tokens" class="painel-aba" hidden>
+            <aside class="observar" aria-label="O que observar">
+              <p class="observar-fase">Fase 1 · Análise léxica</p>
+              <p class="observar-titulo">🔍 O que observar</p>
+              <ul>
+                <li>Quais palavras viraram <strong>IDENTIFICADOR</strong> e quais viraram operadores?</li>
+                <li>O que aconteceu com os <strong>espaços</strong> e os <strong>comentários</strong>?</li>
+                <li>Clique numa linha da tabela: o token aparece destacado no código ao lado.</li>
+              </ul>
+            </aside>
             <details class="explicacao">
               <summary>Token e lexema</summary>
               <p>O <strong>lexema</strong> é o trecho exato do código (por exemplo, <code>preco</code>); o
@@ -133,9 +239,21 @@
                 <tbody></tbody>
               </table>
             </div>
+            <div class="proximo-passo">
+              <button type="button" class="primario" data-ir-aba="aba-arvore">Próximo: <span class="num-aba" aria-hidden="true">2</span> Árvore — veja como os tokens se organizam →</button>
+            </div>
           </div>
 
           <div id="painel-passos" role="tabpanel" aria-labelledby="aba-passos" class="painel-aba" hidden>
+            <aside class="observar" aria-label="O que observar">
+              <p class="observar-fase">Como o parser LL(1) decide</p>
+              <p class="observar-titulo">🔍 O que observar</p>
+              <ul>
+                <li>Clique em <strong>Próximo nó criado</strong>: a multiplicação aparece antes da adição?</li>
+                <li>Ache o passo em que <code>TERMO'</code> vira <code>ε</code> diante de um <code>+</code>: leia a explicação.</li>
+                <li>O que está no <strong>topo da pilha</strong> quando um token é consumido?</li>
+              </ul>
+            </aside>
             <details class="explicacao">
               <summary>Como o parser LL(1) trabalha</summary>
               <p>O parser mantém uma <strong>pilha</strong> que começa com <code>$ PROGRAMA</code>. A cada passo,
@@ -146,20 +264,50 @@
                  da gramática, apenas montam a AST enquanto o parser avança.</p>
             </details>
             <p id="aviso-passos" class="ajuda" hidden></p>
-            <div class="controles-passos" role="group" aria-label="Controle do passo a passo">
-              <button type="button" id="passo-inicio" class="secundario" aria-label="Primeiro passo">⏮</button>
-              <button type="button" id="passo-anterior" class="secundario" aria-label="Passo anterior">◀</button>
-              <button type="button" id="passo-reproduzir" class="secundario">▶ Reproduzir</button>
-              <button type="button" id="passo-proximo" class="secundario" aria-label="Próximo passo">▶</button>
-              <button type="button" id="passo-fim" class="secundario" aria-label="Último passo">⏭</button>
-              <label class="sr-only" for="passo-faixa">Passo</label>
-              <input type="range" id="passo-faixa" min="0" max="0" value="0">
-              <span id="passo-rotulo" class="ajuda" aria-live="polite"></span>
-            </div>
-            <div id="passo-atual" class="passo-atual"></div>
-            <h3>Árvore em construção</h3>
-            <p class="ajuda">Nós criados até este passo. A AST cresce de baixo para cima: um nó só aparece depois dos seus filhos.</p>
-            <div id="arvore-parcial" class="arvore-parcial"></div>
+            <section id="janela-passos" class="janela-passos" aria-label="Janela do passo a passo (barra de espaço: reproduzir ou pausar)" tabindex="-1">
+              <div class="controles-passos" role="group" aria-label="Controle do passo a passo">
+                <button type="button" id="passo-inicio" class="secundario" aria-label="Primeiro passo">⏮</button>
+                <button type="button" id="passo-anterior" class="secundario" aria-label="Passo anterior">◀</button>
+                <button type="button" id="passo-reproduzir" class="secundario">▶ Reproduzir</button>
+                <button type="button" id="passo-proximo" class="secundario" aria-label="Próximo passo">▶</button>
+                <button type="button" id="passo-fim" class="secundario" aria-label="Último passo">⏭</button>
+                <label class="sr-only" for="passo-faixa">Passo</label>
+                <input type="range" id="passo-faixa" min="0" max="0" value="0">
+                <span id="passo-rotulo" class="ajuda" aria-live="polite"></span>
+              </div>
+              <div class="controles-passos" role="group" aria-label="Saltar entre nós criados">
+                <button type="button" id="passo-no-anterior" class="secundario">◀ Nó anterior</button>
+                <button type="button" id="passo-no-proximo" class="secundario">Próximo nó criado ▶</button>
+                <span class="ajuda">Pule direto para os momentos em que um nó da árvore é criado.</span>
+              </div>
+              <div id="passo-explicacao" class="passo-explicacao" aria-live="polite"></div>
+              <div id="passo-atual" class="passo-atual"></div>
+              <div class="janela-arvore">
+                <div class="janela-arvore-topo">
+                  <h3>Árvore em construção</h3>
+                  <label class="inline"><input type="checkbox" id="mostrar-fantasmas" checked> Mostrar os nós que ainda serão criados</label>
+                </div>
+                <div id="arvore-parcial-desenho" class="arvore-desenho baixa"></div>
+              </div>
+            </section>
+            <p class="ajuda">A janela acima tem tamanho fixo: durante a reprodução, só o conteúdo dela muda, e a página fica parada. A AST cresce de baixo para cima: um nó só aparece depois dos seus filhos. Os nós tracejados com <strong>?</strong> ainda serão criados. Repare que a multiplicação aparece antes da adição que a contém.</p>
+            <details class="texto-arvore-parcial">
+              <summary>Versão em texto da árvore em construção</summary>
+              <div id="arvore-parcial" class="arvore-parcial"></div>
+            </details>
+            <details class="legenda-passos">
+              <summary>Legenda dos símbolos da pilha e da entrada</summary>
+              <ul>
+                <li><span class="simb simb-nt">EXPR</span> não-terminal (em MAIÚSCULAS): uma regra da gramática ainda por reconhecer.</li>
+                <li><span class="simb simb-t">+</span> terminal: um token que precisa aparecer na entrada.</li>
+                <li><span class="simb simb-acao">{bin}</span> ação semântica: não é gramática, só monta a AST.</li>
+                <li><span class="simb">$</span> marca de fim: fundo da pilha e fim da entrada.</li>
+                <li><span class="simb">ε</span> vazio: a regra não consome nenhum token (o símbolo simplesmente sai da pilha).</li>
+                <li><span class="simb simb-t">NOVA_LINHA</span> o fim de uma linha, que termina a atribuição.</li>
+                <li><span class="simb">EXPR'</span> o apóstrofo (linha) indica a "continuação" de EXPR: mais + ou - à frente.</li>
+                <li>O símbolo com contorno azul é o <strong>topo da pilha</strong>.</li>
+              </ul>
+            </details>
             <h3>Todos os passos</h3>
             <div class="tabela-rolavel alta">
               <table id="tabela-passos" class="tabela">
@@ -168,23 +316,66 @@
                 <tbody></tbody>
               </table>
             </div>
+            <div class="proximo-passo">
+              <button type="button" class="primario" data-ir-aba="aba-gramatica">Próximo: <span class="num-aba" aria-hidden="true">4</span> Gramática — a teoria por trás de cada decisão →</button>
+            </div>
           </div>
 
           <div id="painel-gramatica" role="tabpanel" aria-labelledby="aba-gramatica" class="painel-aba" hidden>
+            <aside class="observar" aria-label="O que observar">
+              <p class="observar-fase">A teoria por trás</p>
+              <p class="observar-titulo">🔍 O que observar</p>
+              <ul>
+                <li>Por que <code>(</code> está em FIRST(FATOR)?</li>
+                <li>No passo a passo, cada expansão usa uma célula de M: ache-a na tabela.</li>
+                <li>Se houver erro, a célula vazia marcada com ✗ é onde o parser não soube continuar.</li>
+              </ul>
+            </aside>
             <p class="ajuda">Gramática LL(1) do subconjunto. Os conjuntos FIRST e FOLLOW e a tabela M foram
                calculados pelo backend a partir das produções. Uma célula vazia de M significa erro sintático.</p>
             <div id="conteudo-gramatica"><p class="vazio">A gramática será carregada ao abrir esta aba.</p></div>
+            <div class="proximo-passo">
+              <button type="button" class="primario" data-ir-aprender="aba-exercicios">Próximo: pratique com os exercícios da seção 4 →</button>
+            </div>
           </div>
         </div>
       </div>
     </section>
+
+    <section id="secao-aprender" class="cartao largo" aria-labelledby="titulo-aprender">
+      <h2 id="titulo-aprender"><span class="num-secao" aria-hidden="true">4</span> Aprender e estudar compiladores</h2>
+      <p class="objetivo">Um roteiro de estudo em cinco etapas: <strong>entenda</strong> as fases, <strong>consulte</strong> os termos,
+         <strong>pratique</strong> com exercícios corrigidos na hora, <strong>teste-se</strong> no jogo contra o relógio e
+         <strong>revise</strong> antes da prova ou do trabalho.</p>
+      <div class="abas" role="tablist" aria-label="Material de estudo">
+        <button type="button" role="tab" id="aba-fases" aria-controls="painel-fases" aria-selected="true"><span class="num-aba" aria-hidden="true">1</span>Como funciona um compilador</button>
+        <button type="button" role="tab" id="aba-glossario" aria-controls="painel-glossario" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">2</span>Glossário e símbolos</button>
+        <button type="button" role="tab" id="aba-exercicios" aria-controls="painel-exercicios" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">3</span>Exercícios</button>
+        <button type="button" role="tab" id="aba-jogo" aria-controls="painel-jogo" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">4</span>🔎 Jogo: encontre os erros</button>
+        <button type="button" role="tab" id="aba-resumo" aria-controls="painel-resumo" aria-selected="false" tabindex="-1"><span class="num-aba" aria-hidden="true">5</span>Resumo para revisão</button>
+      </div>
+      <div class="paineis-aprender">
+        <div id="painel-fases" role="tabpanel" aria-labelledby="aba-fases" class="painel-aba"></div>
+        <div id="painel-glossario" role="tabpanel" aria-labelledby="aba-glossario" class="painel-aba" hidden></div>
+        <div id="painel-exercicios" role="tabpanel" aria-labelledby="aba-exercicios" class="painel-aba" hidden></div>
+        <div id="painel-jogo" role="tabpanel" aria-labelledby="aba-jogo" class="painel-aba" hidden></div>
+        <div id="painel-resumo" role="tabpanel" aria-labelledby="aba-resumo" class="painel-aba" hidden></div>
+      </div>
+    </section>
   </main>
 
-  <footer class="rodape">Software educacional para a disciplina de Compiladores</footer>
+  <div id="trilha-aviso" class="trilha-aviso" role="status" hidden></div>
 
-  <script src="exemplos.js"></script>
-  <script src="api.js"></script>
-  <script src="analise.js"></script>
-  <script src="app.js"></script>
+  <footer class="rodape">Software educacional para a disciplina de Compiladores · <span id="versao">versão 2026-12-02c</span></footer>
+
+  <script src="exemplos.js?v=2026-12-02c"></script>
+  <script src="api.js?v=2026-12-02c"></script>
+  <script src="arvore-grafica.js?v=2026-12-02c"></script>
+  <script src="analise.js?v=2026-12-02c"></script>
+  <script src="app.js?v=2026-12-02c"></script>
+  <script src="aprender.js?v=2026-12-02c"></script>
+  <script src="jogo-rodadas.js?v=2026-12-02c"></script>
+  <script src="jogo.js?v=2026-12-02c"></script>
+  <script src="trilha.js?v=2026-12-02c"></script>
 </body>
 </html>

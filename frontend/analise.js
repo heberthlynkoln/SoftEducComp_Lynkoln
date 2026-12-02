@@ -33,6 +33,10 @@
   };
 
   const $ = (id) => document.getElementById(id);
+  // Rola a página até o elemento (jsdom e navegadores antigos não têm scrollIntoView).
+  const rolarAte = (e) => { if (e && e.scrollIntoView) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  // Avisa a trilha de aprendizagem (trilha.js) sobre o que o estudante acabou de fazer.
+  const avisar = (acao, extra) => window.dispatchEvent(new CustomEvent('didatico', { detail: { acao, ...extra } }));
   const cp = (s) => Array.from(s);                       // pontos de código, como o backend
   const linhasDe = (t) => t.split(/\r\n|\r|\n/);
 
@@ -53,6 +57,17 @@
   }
 
   const rolar = (e) => { if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); };
+  // Rola só dentro da caixa (tabela, código), sem mexer na página: usado no passo a passo,
+  // para que a tela não pule de cima para baixo durante a reprodução.
+  function rolarDentro(caixa, alvo) {
+    if (!caixa || !alvo || !alvo.getBoundingClientRect) return;
+    const c = caixa.getBoundingClientRect();
+    const a = alvo.getBoundingClientRect();
+    if (a.top < c.top) caixa.scrollTop -= c.top - a.top + 8;
+    else if (a.bottom > c.bottom) caixa.scrollTop += a.bottom - c.bottom + 8;
+    if (a.left < c.left) caixa.scrollLeft -= c.left - a.left + 8;
+    else if (a.right > c.right) caixa.scrollLeft += a.right - c.right + 8;
+  }
   const plural = (n, s, p) => `${n} ${n === 1 ? s : p}`;
   const antes = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]);   // a <= b
 
@@ -73,32 +88,103 @@
   }
 
   // ------------------------------------------------------------------ estado
+  const graficos = { ast: null, passos: null };
   const estado = {
     dados: null, indice: new Map(), criadoNoPasso: new Map(), selecionado: null,
-    passo: 0, temporizador: null, gramatica: null, carregandoGramatica: null,
+    passo: 0, passosVistos: new Set(), temporizador: null, gramatica: null, carregandoGramatica: null,
   };
 
   // ------------------------------------------------------------------ resumo e erros (seção 2)
+  const O_QUE_E = {
+    lexico: 'Erro léxico: o scanner não conseguiu formar um token com estes caracteres. É como uma palavra com ' +
+      'letras que não existem no alfabeto: o problema está nos caracteres, e a ordem das palavras nem chegou a ser verificada.',
+    sintatico: 'Erro sintático: todos os tokens são válidos (o scanner aceitou cada "palavra"), mas a ordem deles ' +
+      'não segue a gramática. É uma frase mal construída: falta, sobra ou está fora de lugar algum elemento.',
+  };
+
+  // Linha do erro com um marcador ^ embaixo da posição (como fazem os compiladores).
+  function trechoComMarcador(linha, coluna, tamanho) {
+    const texto = linhasDe(estado.dados.codigo)[linha - 1] || '';
+    const chars = cp(texto);
+    const prefixo = chars.slice(0, coluna - 1).map((c) => (c === '\t' ? '\t' : ' ')).join('');
+    const marca = '^'.repeat(Math.max(1, tamanho));
+    return el('pre', { class: 'trecho-erro', 'aria-label': `Linha ${linha}, marcador na coluna ${coluna}` },
+      el('span', { class: 'num-linha', 'aria-hidden': 'true', text: `${linha} │ ` }), texto || ' ', '\n',
+      el('span', { class: 'num-linha', 'aria-hidden': 'true', text: `${' '.repeat(String(linha).length)} │ ` }),
+      prefixo, el('span', { class: 'marcador', text: marca }));
+  }
+
+  function blocoCorrecao(e) {
+    if (!e.dica && !e.linha_sugerida) return null;
+    const caixa = el('div', { class: 'como-corrigir' }, el('h4', { text: '💡 Como corrigir' }));
+    if (e.dica) caixa.append(el('p', { text: e.dica }));
+    if (e.linha_sugerida !== null && e.linha_sugerida !== undefined) {
+      const atual = linhasDe(estado.dados.codigo)[e.linha - 1] || '';
+      caixa.append(el('dl', { class: 'dl-correcao' },
+        el('dt', { text: 'Linha atual' }), el('dd', null, el('code', { class: 'antes', text: atual })),
+        el('dt', { text: 'Sugestão' }), el('dd', null, el('code', { class: 'depois', text: e.linha_sugerida }))),
+      el('button', { type: 'button', class: 'secundario btn-aplicar', text: 'Aplicar a sugestão e analisar de novo',
+        onclick: () => aplicarSugestao(e) }),
+      el('p', { class: 'ajuda', text: 'A sugestão foi testada pelo próprio analisador: ela remove o erro desta linha. Tente corrigir sozinho antes de aplicar!' }));
+    }
+    return caixa;
+  }
+
+  function aplicarSugestao(e) {
+    const area = $('codigo');
+    if (area.value !== estado.dados.codigo) {
+      mostrarDetalhes('Editor alterado', [['Aviso', 'O código do editor mudou desde a análise. Analise de novo antes de aplicar a sugestão.']]);
+      return;
+    }
+    const partes = area.value.split(/(\r\n|\r|\n)/);       // mantém os separadores originais
+    partes[(e.linha - 1) * 2] = e.linha_sugerida;
+    area.value = partes.join('');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+    $('btn-analisar').click();
+  }
+
+  function renderizarFases(d) {
+    const lex = d.lexico;
+    const sin = d.sintatico;
+    const fase = (n, nome, oQueFaz, estadoFase, texto) => el('li', { class: `fase fase-${estadoFase}`, dataset: { estado: estadoFase } },
+      el('span', { class: 'fase-num', text: n }),
+      el('span', { class: 'fase-corpo' },
+        el('strong', { text: nome }), el('span', { class: 'fase-faz', text: oQueFaz }),
+        el('span', { class: 'fase-estado', text: texto })));
+    const lexEstado = lex.sucesso ? 'ok' : 'erro';
+    const sinEstado = !sin.executado ? 'parado' : (sin.sucesso ? 'ok' : 'erro');
+    return el('ol', { class: 'fases', id: 'fases-analise', 'aria-label': 'Fases da análise' },
+      fase('1', 'Análise léxica', 'separa o texto em tokens (as "palavras")', lexEstado,
+        lex.sucesso ? `✔ ${plural(lex.tokens.length, 'token', 'tokens')}, sem erros` : `✖ ${plural(lex.erros.length, 'erro léxico', 'erros léxicos')}`),
+      fase('2', 'Análise sintática', 'verifica a ordem dos tokens (a "frase") e monta a árvore', sinEstado,
+        !sin.executado ? '⏸ não executada: corrija antes os erros léxicos' : (sin.sucesso ? '✔ programa válido' : '✖ 1 erro sintático')),
+      fase('3', 'Análise semântica', 'verifica o significado (ex.: variável sem valor)', 'futuro', '… Etapa 5, ainda não implementada'));
+  }
+
   function renderizarErros(d) {
     const alvo = $('erros-analise');
-    alvo.replaceChildren();
+    alvo.replaceChildren(renderizarFases(d));
     const lex = d.lexico;
     const sin = d.sintatico;
 
     if (lex.erros.length) {
       const lista = el('ol', { class: 'lista-erros' });
       lex.erros.forEach((e) => {
-        lista.append(el('li', null,
-          el('strong', { text: `Linha ${e.linha}, coluna ${e.coluna}: ` }), e.mensagem, ' ',
-          el('span', { class: 'ajuda', text: `Trecho: ${e.lexema || '(vazio)'}` }), ' ',
-          el('button', {
-            type: 'button', class: 'link', text: 'Mostrar no código',
-            onclick: () => destacarErroLexico(e),
-          })));
+        lista.append(el('li', { class: 'cartao-erro' },
+          el('p', null, el('strong', { text: `Linha ${e.linha}, coluna ${e.coluna}: ` }), e.mensagem, ' ',
+            el('span', { class: 'ajuda', text: `Trecho: ${e.lexema || '(vazio)'}` }), ' ',
+            el('button', {
+              type: 'button', class: 'link', text: 'Mostrar no código',
+              onclick: () => destacarErroLexico(e),
+            })),
+          trechoComMarcador(e.linha, e.coluna, cp(e.lexema).length),
+          blocoCorrecao(e)));
       });
-      alvo.append(el('section', { class: 'bloco bloco-erro', id: 'bloco-erros-lexicos', 'aria-labelledby': 'tit-lex' },
+      alvo.append(el('section', { class: 'bloco bloco-erro bloco-lexico', id: 'bloco-erros-lexicos', 'aria-labelledby': 'tit-lex' },
+        el('span', { class: 'selo-fase', text: 'FASE 1 · LÉXICA' }),
         el('h3', { id: 'tit-lex', text: '✖ Erros léxicos (fase 1: análise léxica)' }),
         el('p', { text: `O scanner encontrou ${plural(lex.erros.length, 'erro', 'erros')}: há trechos que não formam nenhum token da linguagem.` }),
+        el('p', { class: 'o-que-e', text: O_QUE_E.lexico }),
         lista));
     } else {
       alvo.append(el('p', { class: 'bloco bloco-ok', id: 'bloco-lexico-ok',
@@ -108,7 +194,8 @@
     if (!sin.executado) {
       alvo.append(el('section', { class: 'bloco bloco-aviso', id: 'bloco-sintatico-nao-executado', 'aria-labelledby': 'tit-nex' },
         el('h3', { id: 'tit-nex', text: '⚠ Análise sintática não executada' }),
-        el('p', { text: sin.motivo || 'A análise sintática não foi executada porque há erros léxicos.' })));
+        el('p', { text: sin.motivo || 'A análise sintática não foi executada porque há erros léxicos.' }),
+        el('p', { class: 'ajuda', text: 'Onde corrigir: comece pelos erros léxicos acima. Depois de corrigi-los, analise de novo para ver se há erros sintáticos.' })));
     } else if (sin.erros.length) {
       const e = sin.erros[0];
       const detalhes = el('dl', { class: 'dl-erro' },
@@ -127,11 +214,20 @@
         acoes.append(el('button', { type: 'button', class: 'secundario', text: 'Ver na tabela M',
           onclick: () => { ativarAba('aba-gramatica'); } }));
       }
-      alvo.append(el('section', { class: 'bloco bloco-erro', id: 'bloco-erro-sintatico', 'aria-labelledby': 'tit-sin' },
+      acoes.append(el('button', { type: 'button', class: 'secundario', text: 'Ver o passo a passo até o erro',
+        onclick: () => { ativarAba('aba-passos'); irParaPasso((estado.dados.sintatico.passos || []).length - 1); } }));
+      const tamanho = e.encontrado === 'fim do código' || e.encontrado === 'fim da linha' ? 1 : cp(e.encontrado).length;
+      alvo.append(el('section', { class: 'bloco bloco-erro bloco-sintatico', id: 'bloco-erro-sintatico', 'aria-labelledby': 'tit-sin' },
+        el('span', { class: 'selo-fase', text: 'FASE 2 · SINTÁTICA' }),
         el('h3', { id: 'tit-sin', text: '✖ Erro sintático (fase 2: análise sintática)' }),
         el('p', { class: 'mensagem-erro', text: e.mensagem }),
+        trechoComMarcador(e.linha, e.coluna, tamanho),
+        el('h4', { text: 'Por que o parser parou aqui?' }),
         el('p', { class: 'explicacao-erro', text: e.explicacao }),
-        detalhes, acoes,
+        detalhes,
+        blocoCorrecao(e),
+        acoes,
+        el('p', { class: 'o-que-e', text: O_QUE_E.sintatico }),
         el('p', { class: 'ajuda', text: 'O parser para no primeiro erro sintático (não há recuperação de erros): corrija-o e analise de novo.' })));
     } else {
       const est = sin.estatisticas || {};
@@ -237,7 +333,7 @@
   }
 
   // Destaca no código (e na tabela de tokens) o intervalo [ini, fim], inclusivo.
-  function destacar(ini, fim) {
+  function destacar(ini, fim, { rolarPagina = true } = {}) {
     limparDestaques();
     let primeiro = null;
     document.querySelectorAll('#codigo-analisado [data-l]').forEach((s) => {
@@ -253,7 +349,8 @@
       const t = estado.dados.lexico.tokens[Number(tr.dataset.i)];
       if (t && antes(ini, [t.linha, t.coluna]) && antes(fimToken(t), fim)) tr.classList.add('destaque');
     });
-    rolar(primeiro);
+    if (rolarPagina) rolar(primeiro);
+    else rolarDentro($('codigo-analisado'), primeiro);
     return primeiro;
   }
 
@@ -408,13 +505,14 @@
     li.focus();
   }
 
-  function selecionarNo(id, { focar = true } = {}) {
+  function selecionarNo(id, { focar = true, deGrafico = false } = {}) {
     const info = estado.indice.get(id);
     if (!info) return;
     const li = revelar(id);
     $('arvore').querySelectorAll('li[aria-selected="true"]').forEach((x) => x.setAttribute('aria-selected', 'false'));
     if (li) { li.setAttribute('aria-selected', 'true'); if (focar) focarItem(li); else li.setAttribute('tabindex', '0'); }
     estado.selecionado = id;
+    if (graficos.ast && !deGrafico) graficos.ast.selecionar(id);
     const no = info.no;
     const ini = [no.linha, no.coluna];
     const fim = [no.linha_fim, no.coluna_fim];
@@ -428,7 +526,9 @@
       ['Trecho', el('code', { class: 'trecho', text: trecho(ini, fim) })],
       ['Atributos', atributos.children.length ? atributos : 'nenhum'],
       ['Filhos', String(no.filhos.length)],
+      ['Ordem de cálculo', motivoOrdem(no) || null],
     ]);
+    avisar('no', { tipo: no.tipo });
   }
 
   function raizesDaArvore(sin) {
@@ -454,6 +554,9 @@
       else if (sin.erros.length) msg = 'Não há árvore: o programa tem um erro sintático. A aba "Passo a passo" mostra o que o parser já havia reconhecido antes do erro.';
       else msg = (sin.avisos && sin.avisos[0]) || 'A árvore não está disponível.';
       cont.append(el('p', { class: 'vazio', text: msg }));
+      $('arvore-desenho').replaceChildren(el('p', { class: 'vazio', text: msg }));
+      graficos.ast = null;
+      $('lista-ordem').replaceChildren(el('p', { class: 'vazio', text: 'A ordem de cálculo aparece quando o programa é válido.' }));
       return;
     }
     const contagem = new Map();
@@ -471,6 +574,82 @@
     if (estado.indice.size <= EXPANDIR_TUDO_ATE) expandirAte(Infinity, LIMITE_NOS_EXPANDIR);
     else expandirAte(3, LIMITE_NOS_EXPANDIR);
     info.textContent = `${plural(estado.indice.size, 'nó', 'nós')}. Use as setas do teclado para navegar, Enter para selecionar.`;
+    graficos.ast = window.ArvoreGrafica.criar($('arvore-desenho'), {
+      aoSelecionar: (id) => selecionarNo(id, { focar: false, deGrafico: true }),
+    });
+    graficos.ast.desenhar([sin.ast], { reiniciar: true, ordem: $('mostrar-ordem').checked });
+    renderizarOrdem(sin.ast);
+    aplicarVisao();
+  }
+
+  // ------------------------------------------------------------------ precedência: ordem de cálculo
+  const NIVEL = { '+': 1, '-': 1, '*': 2, '/': 2 };
+  const NOME_OP = { '+': 'adição', '-': 'subtração', '*': 'multiplicação', '/': 'divisão' };
+
+  function ehOperacao(no) { return Boolean(no && no.atributos && NIVEL[no.atributos.operador] && no.filhos.length === 2); }
+
+  // Por que esta operação é feita neste momento (precedência, associatividade ou parênteses)?
+  function motivoOrdem(no) {
+    if (!ehOperacao(no)) return null;
+    const op = no.atributos.operador;
+    let filho = no;
+    let paiInfo = estado.indice.get(no.id) && estado.indice.get(no.id).pai;
+    let entreParenteses = false;
+    while (paiInfo && estado.indice.get(paiInfo).no.tipo === 'AGRUPAMENTO') {
+      entreParenteses = true;
+      filho = estado.indice.get(paiInfo).no;
+      paiInfo = estado.indice.get(paiInfo).pai;
+    }
+    const pai = paiInfo ? estado.indice.get(paiInfo).no : null;
+    if (!ehOperacao(pai)) {
+      return entreParenteses && pai && pai.tipo === 'ATRIBUICAO'
+        ? 'É a última operação: os parênteses envolvem a expressão inteira, então não mudam nada aqui.'
+        : `É a última operação: o resultado dela é o valor atribuído${pai && pai.tipo === 'ATRIBUICAO' ? ` a ${pai.atributos.nome}` : ''}.`;
+    }
+    const opPai = pai.atributos.operador;
+    const lado = pai.filhos[0] === filho ? 'esquerda' : 'direita';
+    if (entreParenteses) {
+      return `Está entre parênteses: é resolvida antes de ser usada pela ${NOME_OP[opPai]} (${opPai}), mesmo que ${opPai} tenha ` +
+        (NIVEL[opPai] > NIVEL[op] ? 'precedência maior.' : 'a mesma precedência.');
+    }
+    if (NIVEL[op] > NIVEL[opPai]) {
+      return `Feita antes da ${NOME_OP[opPai]} (${opPai}) porque ${op} tem precedência maior que ${opPai}` +
+        (lado === 'direita' ? ', mesmo estando à direita.' : '.');
+    }
+    return `Feita antes da ${NOME_OP[opPai]} (${opPai}) por associatividade à esquerda: operações de mesmo nível ` +
+      'são calculadas da esquerda para a direita.';
+  }
+
+  function textoDoNo(no) { return trecho([no.linha, no.coluna], [no.linha_fim, no.coluna_fim]); }
+
+  function renderizarOrdem(ast) {
+    const cont = $('lista-ordem');
+    cont.replaceChildren(el('p', { class: 'ajuda', text: 'Numa expressão, primeiro é calculado o que está mais embaixo na árvore. ' +
+      'A lista abaixo segue a árvore: compare com os números 1º, 2º… no desenho e clique numa operação para vê-la.' }));
+    ast.filhos.slice(0, 30).forEach((atrib) => {
+      const ops = [];
+      const visitar = (no) => { no.filhos.forEach(visitar); if (ehOperacao(no)) ops.push(no); };
+      visitar(atrib);
+      const bloco = el('div', { class: 'ordem-atrib' }, el('p', null, el('code', { text: textoDoNo(atrib) })));
+      if (!ops.length) {
+        bloco.append(el('p', { class: 'ajuda', text: 'Sem operações: o valor é usado diretamente.' }));
+      } else {
+        const ol = el('ol', { class: 'lista-ordem-ops' });
+        ops.forEach((no) => ol.append(el('li', null,
+          el('button', { type: 'button', class: 'link', text: textoDoNo(no), onclick: () => selecionarNo(no.id, { focar: false }) }),
+          ` — ${no.rotulo}. `, motivoOrdem(no))));
+        bloco.append(ol);
+      }
+      cont.append(bloco);
+    });
+    if (ast.filhos.length > 30) cont.append(el('p', { class: 'ajuda', text: 'Mostrando as 30 primeiras atribuições.' }));
+  }
+
+  function aplicarVisao() {
+    const desenho = $('visao-desenho').checked;
+    $('arvore-desenho').hidden = !desenho;
+    $('arvore').hidden = desenho;
+    document.querySelectorAll('#painel-arvore .so-desenho').forEach((e) => { e.hidden = !desenho; });
   }
 
   function itensVisiveis() {
@@ -519,6 +698,9 @@
     const info = $('info-arvore');
     cont.querySelectorAll('.filtrado').forEach((x) => x.classList.remove('filtrado'));
     cont.classList.toggle('com-filtro', Boolean(tipo));
+    const desenho = $('arvore-desenho');
+    desenho.classList.toggle('com-filtro', Boolean(tipo));
+    desenho.querySelectorAll('.no-g').forEach((g) => g.classList.toggle('filtrado', Boolean(tipo) && g.getAttribute('data-tipo') === tipo));
     if (!tipo) { info.textContent = ''; return; }
     let n = 0;
     let revelados = 0;
@@ -599,6 +781,7 @@
       ['Posição', descreverPosicao(t.linha, t.coluna, ...fimToken(t))],
       ['Na árvore', folha ? `${folha.rotulo} (${folha.id})` : 'sem nó próprio: símbolos como =, ( ) e o fim de linha não viram nós da AST'],
     ]);
+    avisar('token', { tipo: t.tipo });
   }
 
   // ------------------------------------------------------------------ passo a passo
@@ -637,6 +820,11 @@
     });
     corpo.append(frag);
     faixa.max = String(passos.length - 1);
+    graficos.passos = window.ArvoreGrafica.criar($('arvore-parcial-desenho'), {
+      alturaFixa: true,
+      aoSelecionar: (id) => { if (estado.indice.has(id)) selecionarNo(id, { focar: false }); },
+    });
+    graficos.passos.desenhar(raizesDaArvore(sin), { reiniciar: true, visiveis: new Set(), ordem: false });
     irParaPasso(0, { rolarTabela: false });
   }
 
@@ -648,7 +836,29 @@
     return el('span', { class: classe, text: s });
   }
 
-  function irParaPasso(k, { rolarTabela = true } = {}) {
+  // Âncora da janela do passo a passo: mede onde a janela está na tela antes de trocar de
+  // passo e, se qualquer mudança de layout a tiver deslocado, devolve-a ao mesmo lugar.
+  // A medição e a correção acontecem no mesmo instante (sem rolagem do usuário no meio),
+  // então isso nunca briga com quem está rolando a página.
+  function topoJanela() {
+    const j = $('janela-passos');
+    if (!j || $('painel-passos').hidden || !j.getBoundingClientRect) return null;
+    const r = j.getBoundingClientRect();
+    return r.height ? r.top : null;
+  }
+  function manterJanela(antes) {
+    if (antes === null) return;
+    const depois = topoJanela();
+    if (depois !== null && Math.abs(depois - antes) > 0.5) window.scrollBy({ top: depois - antes, behavior: 'instant' });
+  }
+
+  function irParaPasso(k, opcoes = {}) {
+    const antes = topoJanela();
+    mostrarPasso(k, opcoes);
+    manterJanela(antes);
+  }
+
+  function mostrarPasso(k, { rolarTabela = true } = {}) {
     const passos = estado.dados.sintatico.passos || [];
     if (!passos.length) return;
     k = Math.max(0, Math.min(k, passos.length - 1));
@@ -666,16 +876,52 @@
     $('passo-atual').replaceChildren(caixa);
     $('tabela-passos').querySelectorAll('tr.atual').forEach((tr) => tr.classList.remove('atual'));
     const linha = $('tabela-passos').querySelector(`tr[data-k="${k}"]`);
-    if (linha) { linha.classList.add('atual'); if (rolarTabela) rolar(linha); }
+    if (linha) { linha.classList.add('atual'); if (rolarTabela) rolarDentro(linha.closest('.tabela-rolavel'), linha); }
+    // Nada aqui rola a página: só a tabela e o código rolam dentro das próprias caixas.
     if (p.token !== null && p.token !== undefined) {
       const t = estado.dados.lexico.tokens[p.token];
-      if (t) destacar([t.linha, t.coluna], fimToken(t));
+      if (t) destacar([t.linha, t.coluna], fimToken(t), { rolarPagina: false });
     } else if (p.tipo === 'erro' && estado.dados.sintatico.erros[0]) {
       const e = estado.dados.sintatico.erros[0];
-      destacar([e.linha, e.coluna], [e.linha_fim, e.coluna_fim]);
+      destacar([e.linha, e.coluna], [e.linha_fim, e.coluna_fim], { rolarPagina: false });
     }
     renderizarArvoreParcial(k);
+    renderizarExplicacaoPasso(p);
+    desenharPasso(k);
     destacarCelulas();
+    if (!$('painel-passos').hidden) {      // só conta o que o estudante viu na aba
+      estado.passosVistos.add(k);
+      avisar('passo', { vistos: estado.passosVistos.size, ultimo: k === passos.length - 1 });
+    }
+  }
+
+  function renderizarExplicacaoPasso(p) {
+    const box = $('passo-explicacao');
+    box.replaceChildren();
+    if (!p.explicacao) {   // a caixa nunca some: assim a janela não muda de tamanho
+      box.dataset.tipo = 'sem';
+      box.append(el('span', { class: 'ajuda', text: 'Passo sem explicação extra: veja a ação logo abaixo.' }));
+      return;
+    }
+    box.append(el('strong', { text: p.tipo === 'erro' ? '✖ Por que o parser parou: ' : 'O que está acontecendo: ' }), p.explicacao);
+    box.dataset.tipo = p.tipo;
+  }
+
+  function desenharPasso(k) {
+    if (!graficos.passos) return;
+    const visiveis = new Set();
+    let novo = null;
+    estado.criadoNoPasso.forEach((i, id) => { if (i <= k) visiveis.add(id); if (i === k) novo = id; });
+    graficos.passos.desenhar(raizesDaArvore(estado.dados.sintatico), {
+      visiveis, novo, fantasmas: $('mostrar-fantasmas').checked, ordem: false,
+    });
+  }
+
+  function irParaNo(direcao) {
+    const passos = estado.dados.sintatico.passos || [];
+    for (let k = estado.passo + direcao; k >= 0 && k < passos.length; k += direcao) {
+      if (passos[k].no_criado) { pararReproducao(); irParaPasso(k); return; }
+    }
   }
 
   function renderizarArvoreParcial(k) {
@@ -716,10 +962,24 @@
     if (b) b.textContent = '▶ Reproduzir';
   }
 
+  // Antes de reproduzir, se parte da janela estiver fora da tela, rola uma única vez para
+  // mostrá-la inteira (logo abaixo do menu fixo). Durante a reprodução a página não se mexe.
+  function enquadrarJanela() {
+    const j = $('janela-passos');
+    if (!j.getBoundingClientRect || !window.innerHeight) return;
+    const r = j.getBoundingClientRect();
+    if (!r.height) return;   // aba escondida (ou ambiente sem layout, como nos testes)
+    const menu = document.querySelector('.menu');
+    const topo = (menu ? menu.getBoundingClientRect().height : 0) + 8;
+    if (r.top >= topo && r.bottom <= window.innerHeight) return;
+    window.scrollBy({ top: r.top - topo, behavior: 'instant' });
+  }
+
   function alternarReproducao() {
     if (estado.temporizador) { pararReproducao(); return; }
     const passos = estado.dados.sintatico.passos || [];
     if (estado.passo >= passos.length - 1) irParaPasso(0);
+    enquadrarJanela();
     $('passo-reproduzir').textContent = '⏸ Pausar';
     const intervalo = (window.APP_CONFIG || {}).intervaloReproducaoMs || INTERVALO_REPRODUCAO_MS;
     estado.temporizador = setInterval(() => {
@@ -811,7 +1071,7 @@
   }
 
   // ------------------------------------------------------------------ abas
-  const ABAS = ['aba-arvore', 'aba-tokens', 'aba-passos', 'aba-gramatica'];
+  const ABAS = ['aba-tokens', 'aba-arvore', 'aba-passos', 'aba-gramatica'];   // ordem das fases
   function ativarAba(id, { focar = false } = {}) {
     ABAS.forEach((a) => {
       const botao = $(a);
@@ -823,9 +1083,25 @@
     });
     if (id !== 'aba-passos') pararReproducao();
     if (id === 'aba-gramatica') carregarGramatica();
+    avisar('aba', { aba: id });
+  }
+
+  // Botões "Próximo passo" no fim de cada aba: levam à aba seguinte (ou à seção de estudo).
+  function irPara(botao) {
+    if (botao.dataset.irAba) {
+      ativarAba(botao.dataset.irAba, { focar: true });
+      rolarAte($('secao-analise'));
+    } else if (botao.dataset.irAprender) {
+      if (window.Aprender) window.Aprender.ativar(botao.dataset.irAprender, true);
+      rolarAte($('secao-aprender'));
+    }
   }
 
   function configurarEventos() {
+    $('secao-analise').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-ir-aba], button[data-ir-aprender]');
+      if (b) irPara(b);
+    });
     ABAS.forEach((id, i) => {
       $(id).addEventListener('click', () => ativarAba(id));
       $(id).addEventListener('keydown', (ev) => {
@@ -836,15 +1112,28 @@
     $('arvore').addEventListener('click', cliqueArvore);
     $('arvore').addEventListener('keydown', teclaArvore);
     $('btn-expandir').addEventListener('click', () => {
+      if (graficos.ast) graficos.ast.expandirTudo();
       const completo = expandirAte(Infinity, LIMITE_NOS_EXPANDIR);
       $('info-arvore').textContent = completo ? 'Árvore totalmente expandida.' : `Árvore grande: foram abertos até ${LIMITE_NOS_EXPANDIR} nós.`;
     });
     $('btn-recolher').addEventListener('click', () => {
+      if (graficos.ast) graficos.ast.recolherTudo();
       $('arvore').querySelectorAll('li[aria-expanded="true"]').forEach((li) => expandir(li, false));
       expandir($('arvore').querySelector('li[aria-level="1"]'), true);
       $('info-arvore').textContent = 'Árvore recolhida.';
     });
     $('filtro-tipo').addEventListener('change', aplicarFiltro);
+    $('visao-desenho').addEventListener('change', aplicarVisao);
+    $('visao-lista').addEventListener('change', aplicarVisao);
+    $('btn-zoom-mais').addEventListener('click', () => graficos.ast && graficos.ast.zoom(1.25));
+    $('btn-zoom-menos').addEventListener('click', () => graficos.ast && graficos.ast.zoom(0.8));
+    $('btn-ajustar').addEventListener('click', () => graficos.ast && graficos.ast.ajustar());
+    $('mostrar-ordem').addEventListener('change', () => {
+      if (graficos.ast && estado.dados) graficos.ast.desenhar([estado.dados.sintatico.ast], { ordem: $('mostrar-ordem').checked });
+    });
+    $('mostrar-fantasmas').addEventListener('change', () => estado.dados && desenharPasso(estado.passo));
+    $('passo-no-anterior').addEventListener('click', () => irParaNo(-1));
+    $('passo-no-proximo').addEventListener('click', () => irParaNo(1));
     $('btn-exportar').addEventListener('click', exportarAst);
     $('codigo-analisado').addEventListener('click', (ev) => {
       const s = ev.target.closest('.tok[data-i]');
@@ -862,6 +1151,12 @@
     $('passo-proximo').addEventListener('click', () => { pararReproducao(); irParaPasso(estado.passo + 1); });
     $('passo-fim').addEventListener('click', () => { pararReproducao(); irParaPasso(ultimo()); });
     $('passo-reproduzir').addEventListener('click', alternarReproducao);
+    // Barra de espaço dentro da janela (fora de botões e campos): reproduz / pausa.
+    $('janela-passos').addEventListener('keydown', (ev) => {
+      if (ev.key !== ' ' || ev.target.closest('button, input, select, a')) return;
+      ev.preventDefault();
+      alternarReproducao();
+    });
     $('passo-faixa').addEventListener('input', (ev) => { pararReproducao(); irParaPasso(Number(ev.target.value)); });
   }
 
@@ -870,6 +1165,7 @@
     estado.dados = d;
     estado.selecionado = null;
     estado.passo = 0;
+    estado.passosVistos = new Set();
     const secao = $('secao-analise');
     const resultado = !d.lexico.sucesso ? 'erro-lexico' : (d.sintatico.sucesso ? 'valido' : 'erro-sintatico');
     secao.dataset.resultado = resultado;
@@ -885,6 +1181,7 @@
     if (estado.gramatica) renderizarGramatica();
     const abaAtual = ABAS.find((a) => $(a).getAttribute('aria-selected') === 'true');
     if (abaAtual === 'aba-gramatica') carregarGramatica();
+    avisar('analise', { resultado });
   }
 
   function limpar() {
@@ -895,7 +1192,10 @@
     $('secao-analise').dataset.resultado = 'nenhum';
     $('erros-analise').replaceChildren();
     delete $('erros-analise').dataset.resultado;
-    ['codigo-analisado', 'arvore', 'detalhes-selecao', 'passo-atual', 'arvore-parcial', 'contagem-categorias', 'legenda-categorias']
+    graficos.ast = null;
+    graficos.passos = null;
+    ['codigo-analisado', 'arvore', 'detalhes-selecao', 'passo-atual', 'arvore-parcial', 'contagem-categorias', 'legenda-categorias',
+      'arvore-desenho', 'arvore-parcial-desenho', 'lista-ordem', 'passo-explicacao']
       .forEach((id) => $(id).replaceChildren());
     $('tabela-tokens').querySelector('tbody').replaceChildren();
     $('tabela-passos').querySelector('tbody').replaceChildren();
@@ -903,7 +1203,8 @@
 
   configurarEventos();
   window.Analise = {
-    mostrar, limpar, selecionarNo, selecionarToken, irParaPasso, ativarAba,
+    mostrar, limpar, selecionarNo, selecionarToken, irParaPasso, ativarAba, motivoOrdem,
+    graficos: () => graficos,
     estado: () => ({ passo: estado.passo, selecionado: estado.selecionado, nos: estado.indice.size }),
   };
 })();
